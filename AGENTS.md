@@ -6,7 +6,7 @@ Repository-wide instructions for coding assistants. Read `summary.md` for the fu
 
 The project studies whether known future promotions and prices improve forecasts of **weekly units sold for one product across multiple stores**, and how a time-series foundation model compares with statistical and machine-learning baselines. Select one UPC after exploratory analysis; keep separate store-level series. This is a predictive study, not a causal estimate of promotional lift, a profit optimization exercise, or a customer-retention study.
 
-The proposed dataset is dunnhumby's **Breakfast at the Frat: A Time Series Analysis** ([source](https://www.dunnhumby.com/source-files/)). Its described scale and fields are provisional until verified locally. The intended observation unit is `UPC × STORE_NUM × WEEK_END_DATE`, with `UNITS` as the target; transaction, product and store lookup tables provide sales, promotions and metadata. The provider describes the data as real-world-inspired: do not present it as verified unmodified real-world transactions.
+The dataset is dunnhumby's **Breakfast at the Frat: A Time Series Analysis** ([source](https://www.dunnhumby.com/source-files/)). Its described scale and fields are provisional until verified locally. The intended observation unit is `UPC × STORE_NUM × WEEK_END_DATE`, with `UNITS` as the target; transaction, product and store lookup tables provide sales, promotions and metadata. The provider describes the data as real-world-inspired: do not present it as verified unmodified real-world transactions.
 
 ## Working conventions
 
