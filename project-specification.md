@@ -12,7 +12,7 @@ The study measures predictive accuracy, not the causal effect of promotions on s
 
 The planned data source is dunnhumby's *Breakfast at the Frat: A Time Series Analysis* ([source files](https://www.dunnhumby.com/source-files/)). The provider describes the data as real-world-inspired; it should not be presented as verified, unmodified real-world transactions. Dataset coverage, fields and licensing must be verified locally before use or redistribution.
 
-After exploratory analysis, select one of the four product categories and retain a separate weekly category sales series for each eligible store. The forecasting unit is `CATEGORY / STORE_NUM / WEEK_END_DATE`. The target is the sum of product-level `UNITS` for that category, store and week. Source rows remain at `UPC / STORE_NUM / WEEK_END_DATE`.
+The selected product category is **COLD CEREAL**. Retain a separate weekly category sales series for each eligible store. The forecasting unit is `CATEGORY / STORE_NUM / WEEK_END_DATE`. The target is the sum of product-level `UNITS` for that category, store and week. Source rows remain at `UPC / STORE_NUM / WEEK_END_DATE`.
 
 Document category and store selection, data provenance and how category totals are constructed. Missing product rows must not automatically be treated as zero sales. Investigate changing product coverage and assortment; observed sums may be incomplete.
 
@@ -21,11 +21,11 @@ Document category and store selection, data provenance and how category totals a
 | Method | Training approach | Role in the comparison |
 | --- | --- | --- |
 | Naïve | No training; forecast the most recent observed sales for each category-store series | Simple benchmark |
-| SARIMAX or Prophet | Fit a separate model for each category-store series using its sales history, with or without price and promotion variables | Statistical benchmark; model choice remains open |
+| SARIMAX | Fit a separate model for each category-store series using its sales history, with or without price and promotion variables | Separate statistical benchmark for each series |
 | XGBoost | Fit one global model across eligible stores in the selected category using category-store sales history, store identifiers and calendar features, with or without price and promotion variables | Machine-learning benchmark |
 | Timestral | Use the pretrained model zero-shot with each category-store sales history, with or without future price and promotion covariates | Time-series foundation-model comparison |
 
-Choose the statistical model after exploring the series and their seasonality. If both SARIMAX and Prophet are evaluated, use the validation period and the same forecast origins to inform the choice; keep the test period for final evaluation.
+Use a separate SARIMAX model for each category-store series. Select its settings using training and validation data, and keep the test period for final evaluation.
 
 The [official Timestral implementation](https://github.com/mistralai/timestral/) supports past-only and known-future covariates. Record model versions, configurations and any constraints; do not assume all methods support the same inputs.
 
@@ -39,6 +39,8 @@ Evaluate all methods on the same eligible category-store series, forecast origin
 2. **Sales history, calendar, prices and promotions:** the same forecasting setup with future price and promotion information added
 
 Keep the evaluation protocol and other relevant inputs consistent within each comparison. The naïve benchmark uses the most recent observed sales and does not have a covariate-enabled variant. Clearly document any model-specific limitations or deviations, including calendar support.
+
+For each store and week, the preparation notebook calculates the mean percentage reduction relative to the same-week `BASE_PRICE` among recorded products whose `PRICE` is lower, alongside the percentage of recorded products whose price is below the reference and the count with both prices available. The percentage uses all recorded products as its denominator and is missing when any recorded product lacks either price. Each product has equal weight. If all recorded products have comparable prices and none has a lower price, both percentages are zero. If no product can be compared, both are missing; if only some can be compared, the average describes only those products and the percentage of reduced-price products is missing. These summaries depend on recorded product coverage. The meaning of `BASE_PRICE` and advance availability of both prices remain to be verified; the summaries are not yet established as operational forecast inputs.
 
 Prices and promotions are recorded at product level. Define and justify category-level summaries and their product coverage before modelling. Do not use weights based on future sales.
 
@@ -57,18 +59,18 @@ Assess forecasts using **MAE** and **WAPE**, overall and, where sample sizes all
 The project will follow these stages, revisiting earlier stages when evidence requires it:
 
 1. **Data exploration** - Explore the structure, contents and characteristics of the dataset
-2. **Category and store selection** - Select a category and define eligible stores in the selected category
+2. **Category and store selection** - The COLD CEREAL category is selected; define eligible stores
 3. **Data cleaning and preparation** - Clean the data and construct weekly store-level series
 4. **Feature engineering** - Prepare historical, calendar, price and promotion features
 5. **Experimental setup** - Define chronological splits, forecast origins and comparisons
-6. **Baseline models** - Implement naive, the selected statistical model (SARIMAX or Prophet), and XGBoost
+6. **Baseline models** - Implement naive, SARIMAX, and XGBoost
 7. **Foundation model** - Integrate Timestral and verify supported covariates
 8. **Evaluation and error analysis** - Compare forecasts and analyze errors
 9. **Reporting and presentation** - Prepare the report, AI-use and error-analysis document, and presentation
 
 ## Current status
 
-The project is in the data exploration stage. An initial exploration notebook and a workbook-to-CSV conversion script are available. Category and store selection and the forecasting experiments remain to be completed.
+The project is moving from exploration to data preparation. An initial exploration notebook and a workbook-to-CSV conversion script are available. A cereal preparation notebook checks each data issue in a separate step, removes exact duplicate cereal rows if present, and retains product rows with missing prices so that their sales are not lost. It builds observed weekly totals with missing store-weeks left missing and reports product and store coverage. It saves product-level and weekly intermediate datasets and displays coverage summaries and source hashes; these data are not yet model-ready. Weekly data include the percentage of recorded products with each promotion flag active. Product coverage and the availability of future features still need investigation. COLD CEREAL has been selected after the initial exploration: it has 15 recorded products, 77 stores, 156 observed weeks overall and 169,689 product sales rows. Its median observed category-store weekly total is 417 units, the highest of the four categories. These counts do not establish complete product coverage. Store eligibility, product coverage, future feature availability and the forecasting experiments remain to be assessed. Coverage summaries describe the full period and must not be used as forecast-time features or as evidence that absent rows mean zero sales.
 
 ## Reproducibility and deliverables
 

@@ -15,7 +15,7 @@ In VS Code, select `.venv\Scripts\python.exe` as the Python interpreter and note
 .\.venv\Scripts\python.exe -m jupyter lab
 ```
 
-Start with [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb).
+Start with [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb), then run [02_cereal_preparation.ipynb](notebooks/02_cereal_preparation.ipynb) from top to bottom. The preparation notebook requires `transactions.csv` and `products.csv` in `data/raw/` and writes intermediate CSV files to `data/processed/`. `cereal_sales_by_product.csv` contains cleaned cereal product rows; `cereal_sales_by_store_week.csv` contains weekly totals with promotion percentages, the percentage of products below their reference price, and the average reduction among those products. The notebook displays coverage checks and input hashes. Missing prices and missing weekly totals remain missing; prepare missing model inputs after defining the training period. The files are not yet model-ready. The processed directory is ignored by Git.
 
 ## Data
 
