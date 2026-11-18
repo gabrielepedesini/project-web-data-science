@@ -1,8 +1,4 @@
-# Retail Promotional Sales Forecasting
-
-Web & Data Science project at Politecnico di Milano. We investigate whether planned prices and promotions improve weekly product sales forecasts across stores, comparing Timestral, if feasible, with simpler baselines.
-
-The dataset is dunnhumby's [Breakfast at the Frat](https://www.dunnhumby.com/source-files/). This is a predictive analysis, not a causal estimate of promotion effects. See [summary.md](summary.md) for the full proposal.
+# Repository Setup and Usage
 
 ## Setup
 
@@ -33,4 +29,4 @@ If the original workbook is available at `data/original/dunnhumby.xlsx`, regener
 .\.venv\Scripts\python.exe scripts/convert_excel_to_csv.py
 ```
 
-Check dunnhumby's terms before redistributing the dataset. The `.venv` environment is local and should not be committed.
+The `.venv` environment is local and should not be committed.

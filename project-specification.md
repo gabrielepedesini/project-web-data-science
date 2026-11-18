@@ -1,0 +1,73 @@
+# Project Specification: Weekly Retail Sales Forecasting
+
+This document defines the current research question and experimental plan. It describes proposed work, not completed experiments or established results.
+
+## Research question
+
+**Which forecasting method most accurately predicts weekly category sales in each of multiple stores, and does knowing future prices and promotions improve forecast accuracy?**
+
+The study measures predictive accuracy, not the causal effect of promotions on sales. Model rankings and the value of future price and promotion information are empirical questions.
+
+## Data and scope
+
+The planned data source is dunnhumby's *Breakfast at the Frat: A Time Series Analysis* ([source files](https://www.dunnhumby.com/source-files/)). The provider describes the data as real-world-inspired; it should not be presented as verified, unmodified real-world transactions. Dataset coverage, fields and licensing must be verified locally before use or redistribution.
+
+After exploratory analysis, select one of the four product categories and retain a separate weekly category sales series for each eligible store. The forecasting unit is `CATEGORY / STORE_NUM / WEEK_END_DATE`. The target is the sum of product-level `UNITS` for that category, store and week. Source rows remain at `UPC / STORE_NUM / WEEK_END_DATE`.
+
+Document category and store selection, data provenance and how category totals are constructed. Missing product rows must not automatically be treated as zero sales. Investigate changing product coverage and assortment; observed sums may be incomplete.
+
+## Forecasting methods
+
+| Method | Training approach | Role in the comparison |
+| --- | --- | --- |
+| Naïve | No training; forecast the most recent observed sales for each category-store series | Simple benchmark |
+| SARIMAX | Fit a separate model for each category-store series using its sales history, with or without price and promotion variables | Statistical benchmark |
+| XGBoost | Fit one global model across eligible stores in the selected category using category-store sales history, store identifiers and calendar features, with or without price and promotion variables | Machine-learning benchmark |
+| Timestral | Use the pretrained model zero-shot with each category-store sales history and, where supported, future covariates | Time-series foundation-model comparison |
+
+Confirm the chosen Timestral implementation's covariate support before defining its applicable comparison. Record model versions, configurations and any constraints; do not assume all methods support the same inputs.
+
+## Experimental comparison
+
+Evaluate all methods on the same eligible category-store series, forecast origins and test weeks. For each method that supports future covariates, compare:
+
+1. **Sales history and calendar:** a baseline without future price or promotion information
+2. **Sales history, calendar, prices and promotions:** the same forecasting setup with future price and promotion information added
+
+Keep the evaluation protocol and other relevant inputs consistent within each comparison. The naïve benchmark uses the most recent observed sales and does not have a covariate-enabled variant. Clearly document any model-specific limitations or deviations, including calendar support.
+
+Prices and promotions are recorded at product level. Define and justify category-level summaries and their product coverage before modelling. Do not use weights based on future sales.
+
+Future prices and promotions may be used as known inputs only if they are available at the forecast origin. If the dataset contains only subsequently observed values, describe the corresponding experiment as **conditional on knowing those values in advance**, not as an operational forecast with verified advance information. Avoid using future sales or other unavailable information when constructing features or fitting models.
+
+## Evaluation
+
+Use chronological training, validation and test periods, followed by rolling forecasts. Select models and settings using training and validation data; reserve the test period for evaluation. Record split boundaries, forecast origins, input availability and any refitting or updating procedure.
+
+The primary task is **one-week-ahead forecasting**. A four-week forecast horizon is an extension if feasible; document how multi-step forecasts and future inputs are produced.
+
+Assess forecasts using **MAE** and **WAPE**, overall and, where sample sizes allow, by store and by promotional versus non-promotional weeks. Define the aggregation and promotional-week classification, report sample sizes, and state how WAPE is handled when its denominator is zero. Compare errors across methods and, where applicable, between the two information settings using the same evaluation observations.
+
+## Development pipeline
+
+The project will follow these stages, revisiting earlier stages when evidence requires it:
+
+1. **Data exploration** - Explore the structure, contents and characteristics of the dataset
+2. **Category and store selection** - Select a category and define eligible stores in the selected category
+3. **Data cleaning and preparation** - Clean the data and construct weekly store-level series
+4. **Feature engineering** - Prepare historical, calendar, price and promotion features
+5. **Experimental setup** - Define chronological splits, forecast origins and comparisons
+6. **Baseline models** - Implement naive, SARIMAX and XGBoost
+7. **Foundation model** - Integrate Timestral and verify supported covariates
+8. **Evaluation and error analysis** - Compare forecasts and analyze errors
+9. **Reporting and presentation** - Prepare the report, AI-use and error-analysis document, and presentation
+
+## Current status
+
+The project is in the data exploration stage. An initial exploration notebook and a workbook-to-CSV conversion script are available. Category and store selection and the forecasting experiments remain to be completed.
+
+## Reproducibility and deliverables
+
+Use focused Python notebooks for exploration and presentation, and place reusable transformations and evaluation code in `src/`. Record data provenance, selection decisions, splits, forecast origins, inputs, configurations, software versions, seeds and relevant runtime settings. Use configurable or relative paths, and add targeted tests for difficult data handling and leakage cases. Verify licensing before redistribution; do not redistribute restricted raw data or fabricate results.
+
+The planned deliverables are a reproducible repository, a 6-8 page technical report, an AI-use and error-analysis document, and a presentation. The internal deadline is **10 December 2026**; the presentation is scheduled for **17 December 2026 at 08:30**.
