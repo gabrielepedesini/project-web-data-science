@@ -21,11 +21,15 @@ Document category and store selection, data provenance and how category totals a
 | Method | Training approach | Role in the comparison |
 | --- | --- | --- |
 | Naïve | No training; forecast the most recent observed sales for each category-store series | Simple benchmark |
-| SARIMAX | Fit a separate model for each category-store series using its sales history, with or without price and promotion variables | Statistical benchmark |
+| SARIMAX or Prophet | Fit a separate model for each category-store series using its sales history, with or without price and promotion variables | Statistical benchmark; model choice remains open |
 | XGBoost | Fit one global model across eligible stores in the selected category using category-store sales history, store identifiers and calendar features, with or without price and promotion variables | Machine-learning benchmark |
-| Timestral | Use the pretrained model zero-shot with each category-store sales history and, where supported, future covariates | Time-series foundation-model comparison |
+| Timestral | Use the pretrained model zero-shot with each category-store sales history, with or without future price and promotion covariates | Time-series foundation-model comparison |
 
-Confirm the chosen Timestral implementation's covariate support before defining its applicable comparison. Record model versions, configurations and any constraints; do not assume all methods support the same inputs.
+Choose the statistical model after exploring the series and their seasonality. If both SARIMAX and Prophet are evaluated, use the validation period and the same forecast origins to inform the choice; keep the test period for final evaluation.
+
+The [official Timestral implementation](https://github.com/mistralai/timestral/) supports past-only and known-future covariates. Record model versions, configurations and any constraints; do not assume all methods support the same inputs.
+
+When evaluating Timestral, check the available documentation for its training data and whether it can establish that the study dataset was excluded. If this cannot be established, note the possibility of training-data contamination when interpreting its results: the model may have encountered the dataset before, which could affect the fairness of the comparison. Report this uncertainty in the technical report and presentation. Do not claim that contamination occurred without evidence.
 
 ## Experimental comparison
 
@@ -57,7 +61,7 @@ The project will follow these stages, revisiting earlier stages when evidence re
 3. **Data cleaning and preparation** - Clean the data and construct weekly store-level series
 4. **Feature engineering** - Prepare historical, calendar, price and promotion features
 5. **Experimental setup** - Define chronological splits, forecast origins and comparisons
-6. **Baseline models** - Implement naive, SARIMAX and XGBoost
+6. **Baseline models** - Implement naive, the selected statistical model (SARIMAX or Prophet), and XGBoost
 7. **Foundation model** - Integrate Timestral and verify supported covariates
 8. **Evaluation and error analysis** - Compare forecasts and analyze errors
 9. **Reporting and presentation** - Prepare the report, AI-use and error-analysis document, and presentation
