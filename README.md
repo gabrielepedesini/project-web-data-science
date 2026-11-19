@@ -19,6 +19,9 @@ Start with [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb), the
 
 Run [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb) after preparation. It reads `data/processed/cereal_sales_by_store_week.csv` and writes `data/processed/cereal_features.csv` with sales history and calendar features. It keeps all weeks, including rows without enough prior history and rows with missing prices. Handle these missing model inputs when preparing model-specific datasets. The notebook lists candidate inputs for the two information settings.
 
+
+Run [04_experimental_setup.ipynb](notebooks/04_experimental_setup.ipynb) after feature engineering. It reads `data/processed/cereal_features.csv` and writes `train.csv`, `validation.csv` and `test.csv` under each of `data/processed/splits/naive/`, `sarimax/`, `xgboost/` and `timestral/`, using the same 104/26/26 chronological split. Each method receives its candidate input columns and observed sales. Rows and missing values are retained. For rolling forecasts, combine the necessary preceding splits and use only sales observed by each forecast origin. Future price and promotion availability is unverified; use these columns only in the corresponding conditional information setting. Timestral data must be converted to arrays for inference. The notebook does not train models or evaluate forecasts.
+
 ## Data
 
 - `data/original/`: original Excel workbook
