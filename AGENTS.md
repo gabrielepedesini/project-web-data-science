@@ -2,6 +2,12 @@
 
 Repository-wide instructions for coding assistants. Read `project-specification.md` for the current project specification, development pipeline, plans and status. It is not evidence that experiments have been completed or approved.
 
+## NEVER CREATE OR RUN SOFTWARE TESTS
+
+**DO NOT CREATE, ADD, OR RUN SOFTWARE TESTS. THIS APPLIES TO ALL FUTURE WORK IN THIS REPOSITORY.**
+
+This does not change the training, validation, and test periods required for the forecasting experiment.
+
 ## Project context
 
 Research question: **Which forecasting method most accurately predicts weekly category sales in each of multiple stores, and does knowing future prices and promotions improve forecast accuracy?** Select one of the four categories after exploratory analysis and retain a separate series for each eligible category-store pair. This is a predictive study, not a causal estimate of promotional lift, a profit optimization exercise, or a customer-retention study.
@@ -28,7 +34,7 @@ The planned dataset is dunnhumby's **Breakfast at the Frat: A Time Series Analys
 - Use simple, clear, natural English. Prefer short, direct sentences and familiar words over complex language and elaborate phrasing.
 - Do not end code comments with a period.
 - Before changes, identify the research question or deliverable supported. Implement the smallest reproducible step, state assumptions and flag data or methodological blockers.
-- Use Python and focused notebooks for exploration and presentation; place reusable transformations and evaluation code in `src/`. Add targeted tests for difficult data handling and leakage cases.
+- Use Python and focused notebooks for exploration and presentation; place reusable transformations and evaluation code in `src/`.
 - Record data provenance, selection decisions, splits, forecast origins, inputs, configurations, versions, seeds and relevant runtime settings. Use configurable or relative paths; do not fabricate results or rely on undocumented notebook state.
 - Verify data licensing before redistribution; do not commit restricted raw data, credentials or sensitive information. Keep plots legible and conclusions consistent with the evidence.
 - Prioritize a complete, reliable analysis over extra models, external data or a website. Deliver a reproducible repository, a 6–8 page technical report, an AI-use and error-analysis document, and a presentation. Internal deadline: **10 December 2026**; presentation: **17 December 2026, 08:30**.
