@@ -22,6 +22,37 @@ Run [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb) after
 
 Run [04_experimental_setup.ipynb](notebooks/04_experimental_setup.ipynb) after feature engineering. It reads `data/processed/cereal_features.csv` and writes `train.csv`, `validation.csv` and `test.csv` under each of `data/processed/splits/naive/`, `sarimax/`, `xgboost/` and `timestral/`, using the same 104/26/26 chronological split. Each method receives its candidate input columns and observed sales. Rows and missing values are retained. For rolling forecasts, combine the necessary preceding splits and use only sales observed by each forecast origin. Future price and promotion availability is unverified; use these columns only in the corresponding conditional information setting. Timestral data must be converted to arrays for inference. The notebook does not train models or evaluate forecasts.
 
+## Forecast accuracy metrics
+
+Use the shared functions to calculate MAE, WAPE (%), RMSE and bias separately. In a notebook started from the repository root or `notebooks/`, import and use it as follows:
+
+```python
+from pathlib import Path
+import sys
+
+root = Path.cwd().resolve()
+if not (root / "scripts" / "metrics.py").is_file():
+    root = root.parent
+if not (root / "scripts" / "metrics.py").is_file():
+    raise FileNotFoundError("Open the notebook from the project root or notebooks/ folder")
+sys.path.insert(0, str(root))
+
+from scripts.metrics import mae, wape, rmse, bias
+
+# Replace these columns with aligned observations and forecasts
+actual = results["actual"]
+prediction = results["prediction"]
+metrics = {
+    "n": len(actual),
+    "mae": mae(actual, prediction),
+    "wape": wape(actual, prediction),
+    "rmse": rmse(actual, prediction),
+    "bias": bias(actual, prediction),
+}
+```
+
+The inputs must be non-empty, one-dimensional and in matching observation order. The function rejects missing or infinite values and negative actual sales; it does not select or align store-weeks. Select the same eligible observations for each comparison before calling it. WAPE is `NaN` when total actual sales are zero. Bias is forecast minus actual. Call the function separately for each group when reporting results by store or promotion status.
+
 ## Data
 
 - `data/original/`: original Excel workbook
