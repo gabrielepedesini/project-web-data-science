@@ -45,6 +45,16 @@ Use the prepared method-specific splits from notebook 04. Follow this structure 
 
 Naive uses the latest observed sales and has no training step. SARIMAX fits a separate model for each store. XGBoost fits one global model across stores. Timestral is used zero-shot for each store, without training on this dataset. Document any method-specific input limitations and deviations from the comparison protocol.
 
+### Presentation and results conventions
+
+- Write a short explanation before each main step saying what it does and why. Explain how prior observations are used at each forecast origin, including across split boundaries, and state any method-specific assumptions or missing-input handling.
+- Explain the different roles of validation and test. Use validation to choose settings where applicable and as a reference during development. Naive has no settings to select, but its validation results provide a benchmark. Freeze model choices before evaluating test forecasts.
+- Keep the results section focused on the test period. Organize it into separate subsections for MAE, WAPE, RMSE and bias. Explain what each measure means, including its units or percentage, and use MAE as the primary comparison measure.
+- Show each overall measure prominently using its short name, its unit and the number of evaluated store-weeks. Calculate the overall value from individual store-weeks, not by averaging store-level measures. State when a value is undefined, including WAPE when total actual sales are zero.
+- Use clear, legible plots to show how errors vary across stores. Choose the plot for the question and metric rather than repeating the same chart for every measure. Label axes, units and any aggregate reference; explain how to read the plot. Avoid printing long store-level tables beneath every plot. Retain subgroup calculations needed for the evaluation and report group sizes.
+- Keep results preliminary until the common evaluation observations are defined. Compare methods and information settings only on those same observations. Define promotional-week classification before reporting promotional subgroups.
+- End with a separate forecast-saving section. Explain the output location, the information setting and the included periods. Retain the identifiers, forecast origin, actual and predicted values, period and any exclusion information needed to align forecasts later. Follow the file convention below.
+
 ## Experimental comparison
 
 Evaluate all methods on the same eligible category-store series, forecast origins and test weeks. For each method that supports future covariates, compare:
@@ -59,6 +69,10 @@ For each store and week, the preparation notebook calculates the mean percentage
 Prices and promotions are recorded at product level. Define and justify category-level summaries and their product coverage before modelling. Do not use weights based on future sales.
 
 Future prices and promotions may be used as known inputs only if they are available at the forecast origin. If the dataset contains only subsequently observed values, describe the corresponding experiment as **conditional on knowing those values in advance**, not as an operational forecast with verified advance information. Avoid using future sales or other unavailable information when constructing features or fitting models.
+
+## Forecast output files
+
+Save generated forecasts under `data/forecasts/<method>/`. Naive has one `sales_only.csv` because it uses only the most recent observed sales and has no covariate-enabled variant. For methods that support both information settings, use `setting_a.csv` for sales history and calendar and `setting_b.csv` for that setup with future prices and promotions. Retain validation and test rows with a period label for later comparison. These paths define the output convention; other model notebooks have not yet been implemented.
 
 ## Evaluation
 
@@ -83,6 +97,8 @@ The project will follow these stages, revisiting earlier stages when evidence re
 9. **Reporting and presentation** - Prepare the report, AI-use and error-analysis document, and presentation
 
 ## Current status
+
+The Naive notebook implements one-week rolling forecasts using the most recent sales observed by each origin. It saves validation and test forecast rows, including exclusion reasons and the age of the last observation, for later alignment. Its results section presents overall MAE, WAPE, RMSE and bias, diagnostic plots of store-level results using the test period only. One run on the prepared splits produced 1,976 evaluable rows in each period, with no stale histories. Its overall and store-level metrics are preliminary because common evaluation observations and promotional-week classification have not yet been defined.
 
 The shared `scripts/metrics.py` module provides separate functions for MAE, WAPE, RMSE and bias for aligned observations. Report the observation count alongside these measures. It rejects missing and infinite values instead of dropping observations, and returns an undefined WAPE when total actual sales are zero. It does not select or align the common evaluation observations; that rule remains to be defined.
 
