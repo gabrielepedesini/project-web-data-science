@@ -1,4 +1,4 @@
-﻿# Repository setup and usage
+ï»¿# Repository setup and usage
 
 ## Setup
 
@@ -42,19 +42,21 @@ Run the notebooks from the repository root or the `notebooks/` directory, in thi
 3. [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb): create historical and calendar features.
 4. [04_experimental_setup.ipynb](notebooks/04_experimental_setup.ipynb): prepare the method-specific split files and display the validation windows.
 5. [05_naive.ipynb](notebooks/05_naive.ipynb): generate the Naive benchmark.
-6. [07_xgboost.ipynb](notebooks/07_xgboost.ipynb): select and evaluate the two XGBoost settings.
-7. [08_timestral.ipynb](notebooks/08_timestral.ipynb): select and evaluate the two Timestral settings.
+6. [06_sarimax.ipynb](notebooks/06_sarimax.ipynb): compare eight per-store SARIMAX orders on validation and evaluate the selected forecasts.
+7. [07_xgboost.ipynb](notebooks/07_xgboost.ipynb): select and evaluate the two XGBoost settings.
+8. [08_timestral.ipynb](notebooks/08_timestral.ipynb): select and evaluate the two Timestral settings.
 
-The split files are stored under `data/processed/splits/<method>/`. XGBoost and Timestral construct three expanding validation windows from the first 130 weeks and use the final 26 weeks for test. Naive has no parameters to select. Run the model notebooks from top to bottom to regenerate forecasts; the validation searches can take considerable time.
+The split files are stored under `data/processed/splits/<method>/`. SARIMAX, XGBoost and Timestral use three expanding validation windows from the first 130 weeks and use the final 26 weeks for test. Naive has no parameters to select. Run the model notebooks from top to bottom to regenerate forecasts; the validation searches can take considerable time.
 
 Timestral requires internet access to install its pinned implementation and download its pinned model weights. The default 209M weights occupy about 837 MB. The notebook enables PyTorch's deterministic settings, but Timestral temporarily disables the deterministic check in its CUDA scaler, so exact GPU reproducibility is not guaranteed.
 
 The model notebooks save test forecasts, including excluded rows and forecast origins, to:
 
 - `data/forecasts/naive/sales_only.csv`
+- `data/forecasts/sarimax/setting_a.csv` and `setting_b.csv` (plus `fit_diagnostics.csv`, `validation_scores.csv` and `validation_fold_scores.csv` and `resource_usage.csv`)
 - `data/forecasts/xgboost/setting_a.csv` and `setting_b.csv`
 - `data/forecasts/timestral/setting_a.csv` and `setting_b.csv`
 
-Setting A uses sales history and calendar; setting B adds forecast-week price and promotion summaries. SARIMAX is planned but has no model notebook yet.
+Setting A uses sales history and calendar; setting B adds forecast-week price and promotion summaries. SARIMAX compares eight non-seasonal orders with calendar regressors, selecting separately for A and B on validation. Inspect the convergence diagnostics and validation score files. The search can take considerable time.
 
 The notebooks use `scripts/metrics.py` for MAE, WAPE, RMSE and bias. The functions require aligned, non-empty and finite observations. They do not select common store-weeks; WAPE is undefined when total actual sales are zero. See [project-specification.md](project-specification.md) for the experiment, current results and limitations.
