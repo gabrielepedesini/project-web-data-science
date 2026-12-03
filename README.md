@@ -56,10 +56,10 @@ Timestral requires internet access to install its pinned implementation and down
 The final save section of each model notebook writes test forecasts, including excluded rows and forecast origins, to:
 
 - `data/forecasts/naive/<category>_forecast.csv`
-- `data/forecasts/sarimax/<category>/setting_a.csv` and `setting_b.csv`, plus validation scores and fit diagnostics
-- `data/forecasts/xgboost/<category>/setting_a.csv` and `setting_b.csv`, plus validation scores and selected configurations
-- `data/forecasts/timestral/<category>/setting_a.csv` and `setting_b.csv`, plus validation scores and selected histories
+- `data/forecasts/sarimax/<category>/setting_a.csv` and `setting_b.csv`
+- `data/forecasts/xgboost/<category>/setting_a.csv` and `setting_b.csv`
+- `data/forecasts/timestral/<category>/setting_a.csv` and `setting_b.csv`
 
-Setting A uses sales history and calendar; setting B adds forecast-week price and promotion summaries. SARIMAX compares eight non-seasonal orders with calendar regressors, selecting separately for A and B on validation. Inspect the convergence diagnostics and validation score files. The search can take considerable time, and results are written only after the final save section runs.
+Setting A uses sales history and calendar; setting B adds forecast-week price and promotion summaries. SARIMAX compares eight non-seasonal orders with calendar regressors, selecting separately for A and B on validation. Inspect the convergence diagnostics and validation scores displayed in the notebook. The search can take considerable time, and results are written only after the final save section runs.
 
 The notebooks use `scripts/forecast_plots.py` for store-level metric plots. The notebooks use `scripts/metrics.py` for MAE, WAPE, RMSE and bias. The functions require aligned, non-empty and finite observations. They do not select common store-weeks; WAPE is undefined when total actual sales are zero. See [project-specification.md](project-specification.md) for the experiment, current results and limitations.

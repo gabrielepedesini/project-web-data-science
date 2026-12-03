@@ -28,17 +28,17 @@ Processed data consist of one weekly feature CSV per category and one combined s
 
 ### Four-category SARIMAX adaptation
 
-Notebook 06 now selects the SARIMAX order separately for each category and information setting from the existing eight-order grid, using the existing convergence and complete-prediction rules. Models are still fitted separately per category-store series. It saves category-specific validation diagnostics and forecasts, and calculates category and pooled metrics on the common evaluable observations between settings A and B. The pooled result is withheld if any category has no common A/B observations. Comparison with other methods still requires a common evaluation sample. The four-category execution has finished; outputs and diagnostics are saved under `data/forecasts/sarimax/`.
+Notebook 06 now selects the SARIMAX order separately for each category and information setting from the existing eight-order grid, using the existing convergence and complete-prediction rules. Models are still fitted separately per category-store series. It displays validation diagnostics and saves category-specific test forecasts, and calculates category and pooled metrics on the common evaluable observations between settings A and B. The pooled result is withheld if any category has no common A/B observations. Comparison with other methods still requires a common evaluation sample. The four-category execution has finished; outputs and diagnostics are saved under `data/forecasts/sarimax/`.
 
 ### Four-category XGBoost adaptation
 
-Notebook 07 now fits one global XGBoost model across eligible stores per category and setting. It selects configurations independently per category and setting using the existing 100-candidate grid and three expanding validation folds, with the same complete-input rule for both settings. It saves category-specific validation scores, selections and forecasts and computes category and pooled metrics on common A/B observations. Comparison across methods requires further alignment. The four-category execution has finished; outputs and validation scores are saved under `data/forecasts/xgboost/`.
+Notebook 07 now fits one global XGBoost model across eligible stores per category and setting. It selects configurations independently per category and setting using the existing 100-candidate grid and three expanding validation folds, with the same complete-input rule for both settings. It displays validation scores and selections, saves category-specific test forecasts and computes category and pooled metrics on common A/B observations. Comparison across methods requires further alignment. The four-category execution has finished; test forecasts are saved under `data/forecasts/xgboost/`.
 
 ### Four-category Timestral adaptation
 
 The full four-category run was interrupted at the user's request; complete Timestral forecasts are not available.
 
-Notebook 08 now applies zero-shot Timestral separately to each category-store series and selects one shared A/B history length per category from 26, 52 and all available weeks using three validation folds. It preserves the previous complete-input scoring rule and requires complete predictions for validation candidates. It saves category-specific validation scores, selected histories and forecasts, and computes category and pooled scores on observations common to settings A and B. Further alignment is needed for comparisons across methods. Full multi-category execution and results are not yet established.
+Notebook 08 now applies zero-shot Timestral separately to each category-store series and selects one shared A/B history length per category from 26, 52 and all available weeks using three validation folds. It preserves the previous complete-input scoring rule and requires complete predictions for validation candidates. It displays validation scores and selected histories, saves category-specific test forecasts, and computes category and pooled scores on observations common to settings A and B. Further alignment is needed for comparisons across methods. Full multi-category execution and results are not yet established.
 
 ### Processed data simplification
 
@@ -46,7 +46,7 @@ Notebook 02 writes four category-week CSVs and a combined store coverage CSV; no
 
 ### Forecast export placement
 
-SARIMAX, XGBoost and Timestral retain validation results and forecasts in memory until the final save section, which writes the same category-level forecast, selection and diagnostic files. Interrupted executions do not persist partial results for the current run. Existing saved forecasts remain from earlier completed runs until overwritten.
+SARIMAX, XGBoost and Timestral retain validation results and forecasts in memory until the final save section, which writes only the category-level setting A and B test forecast files. Interrupted executions do not persist partial results for the current run. Existing saved forecasts remain from earlier completed runs until overwritten.
 
 ### Model notebook presentation
 
@@ -104,7 +104,7 @@ SARIMAX, XGBoost and Timestral use three expanding validation folds:
 
 Within each block, forecasts roll forward one week at a time. At each origin, use only sales observed by the end of the preceding week. Earlier validation or test sales become available for later forecasts after they are observed. Calendar features for the forecast week are known; price and promotion features require the assumption above. Naive has no settings to select and its notebook retains a single validation reference.
 
-SARIMAX fits a separate model per store with annual Fourier calendar terms. It compares all eight non-seasonal orders with p, d and q each in {0, 1}, selecting a shared order separately for each category and setting by pooled validation MAE. Models with d=0 include a constant; models with d=1 have no constant or drift. An order is eligible for selection only if every validation fit converges and it predicts every candidate evaluation observation; exact ties follow the fixed candidate order. It fits once before each validation block and once before test, keeping parameters fixed while updating the state after each observed week. Missing regressors are imputed using fitting-window store medians (zero if entirely missing) and scaled using that window; missing sales remain missing. Both settings require complete calendar and commercial inputs for SARIMAX evaluation; the final comparison must align valid observations across methods separately. Convergence, warnings and failures are recorded. One-step predictions use a single forward filtering pass, with each forecast made before the corresponding actual is incorporated. Non-converged test fits are flagged and retained.
+SARIMAX fits a separate model per store with annual Fourier calendar terms. It compares all eight non-seasonal orders with p, d and q each in {0, 1}, selecting a shared order separately for each category and setting by pooled validation MAE. Models with d=0 include a constant; models with d=1 have no constant or drift. An order is eligible for selection only if every validation fit converges and it predicts every candidate evaluation observation; exact ties follow the fixed candidate order. It fits once before each validation block and once before test, keeping parameters fixed while updating the state after each observed week. Missing regressors are imputed using fitting-window store medians (zero if entirely missing) and scaled using that window; missing sales remain missing. Both settings require complete calendar and commercial inputs for SARIMAX evaluation; the final comparison must align valid observations across methods separately. Convergence, warnings and failures are recorded in notebook outputs during execution. One-step predictions use a single forward filtering pass, with each forecast made before the corresponding actual is incorporated. Non-converged test fits are flagged and retained.
 
 XGBoost selects depth, learning rate and boosting rounds separately for A and B using pooled validation MAE and the absolute-error objective. For each fold, it fits on complete earlier rows and remains fixed within that block. After selection, it fits a new model for each setting on weeks 1-130 and remains fixed during test, while sales-history inputs update each week. Timestral selects one history length per category, shared by A and B, from 26 weeks, 52 weeks and all available history, using the mean of their pooled validation MAEs. It is not retrained on this dataset.
 
@@ -153,7 +153,7 @@ The SARIMAX test-results section aligns evaluable store-weeks between settings A
 
 The SARIMAX results section now uses the same types of store-level metric plots as the XGBoost and Timestral notebooks, while retaining its common A/B evaluation rows and model-specific diagnostics. The revised notebook has now been rerun and its outputs refreshed.
 
-The earlier cereal-only SARIMAX notebook exported two test forecast files; the current four-category version also exports validation scores and fit diagnostics.
+The earlier cereal-only SARIMAX notebook exported two test forecast files; the current four-category version displays validation scores and fit diagnostics in the notebook.
 
 The SARIMAX notebook explanations now follow the concise style of the other model notebooks. Its previous fixed numerical interpretation was replaced with a description of the displayed validation results so that it does not present stale values as current.
 
