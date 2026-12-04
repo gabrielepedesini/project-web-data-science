@@ -63,3 +63,7 @@ The final save section of each model notebook writes test forecasts, including e
 Setting A uses sales history and calendar; setting B adds forecast-week price and promotion summaries. SARIMAX compares eight non-seasonal orders with calendar regressors, selecting separately for A and B on validation. Inspect the convergence diagnostics and validation scores displayed in the notebook. The search can take considerable time, and results are written only after the final save section runs.
 
 The notebooks use `scripts/forecast_plots.py` for store-level metric plots. The notebooks use `scripts/metrics.py` for MAE, WAPE, RMSE and bias. The functions require aligned, non-empty and finite observations. They do not select common store-weeks; WAPE is undefined when total actual sales are zero. See [project-specification.md](project-specification.md) for the experiment, current results and limitations.
+
+## Colab runtime measurements
+
+For a standalone copy of the four model notebooks, prepared inputs and timing instructions, see [colab_timing/README.md](colab_timing/README.md). The copy measures validation and test when rerun; it does not write forecast files. Its derived CSVs are local and ignored by Git. Check the data licence before uploading or sharing them.

@@ -1,0 +1,11 @@
+{
+  "validation": {
+    "elapsed_seconds": 1453.198753500008,
+    "recorded_utc": "2026-12-04T14:22:19.365498+00:00"
+  },
+  "device": "cpu",
+  "test": {
+    "elapsed_seconds": 67.06972259993199,
+    "recorded_utc": "2026-12-04T14:23:26.454036+00:00"
+  }
+}

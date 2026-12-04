@@ -1,0 +1,2 @@
+-r requirements-common.txt
+statsmodels==0.15.0
