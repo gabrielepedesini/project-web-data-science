@@ -6,6 +6,12 @@
 
 This is a predictive study, not a causal estimate of promotional effects. The planned deliverables are a reproducible repository, a 6-8 page technical report, an AI-use and error-analysis document, and a presentation. The internal deadline is **10 December 2026**; the presentation is on **17 December 2026 at 08:30**.
 
+## Latest comparison of saved forecasts
+
+Notebook 09 was executed using the forecast files currently present for all four methods and categories. Their presence does not establish how or when the Timestral files were produced; verify the run provenance and configuration before treating them as definitive. This supersedes earlier availability statements below, not the need to verify the Timestral execution. The strict common sample contains 1,975 BAG SNACKS, 1,975 COLD CEREAL, 1,964 FROZEN PIZZA and 1,947 ORAL HYGIENE PRODUCTS store-weeks, or 7,861 pooled. On this exploratory sample the lowest MAE is XGBoost B for BAG SNACKS and ORAL HYGIENE PRODUCTS, Timestral B for COLD CEREAL, and SARIMAX B for FROZEN PIZZA. Pooled MAE is lowest for Timestral B at 33.21 units; differences in category sales scales affect this pooled result. Test data were inspected during development and setting B assumes advance knowledge of commercial inputs.
+
+Notebook 09 presents the pooled MAE ranking before the category panels, labels bars with MAE in units, and charts subgroup errors with counts. The A/B chart reports MAE A minus MAE B in sales units. The comparison reports candidate coverage, store-level metrics and distributions, and promotional subgroups. A week is classified as promotional if at least one recorded product has a price below its base price, non-promotional if all recorded products have comparable prices and none is reduced, and unknown when the comparison is incomplete. This is a descriptive price-reduction proxy, subject to recorded-product coverage and the unverified meaning of base price, not a causal classification.
+
 ## Scope extension in progress
 
 The requested study now includes all four categories: COLD CEREAL, BAG SNACKS, FROZEN PIZZA and ORAL HYGIENE PRODUCTS. The intended comparison retains separate category-store series and one global XGBoost model per category. The exploration notebook has been adapted to describe all four categories using the current retrospective coverage rule. The preparation notebook has also been adapted and run for all four categories, writing separate category outputs. Feature engineering and experimental setup have also been adapted and run for all four categories. The Naive notebook has been adapted and run for all four categories. SARIMAX and XGBoost have been adapted and run for all four categories. Timestral has been adapted to all categories; full execution and results must be verified before reporting them. Existing results below concern COLD CEREAL only and are exploratory.
@@ -54,7 +60,13 @@ Notebooks 05-08 follow the same order: objective, data, inputs, method, validati
 
 ### Final comparison notebook
 
-Notebook 09 reads the four-category forecast files, reports availability and exclusions, and compares settings A and B on their paired category-store-weeks. It also provides a stricter comparison on observations shared by Naive and all six model-setting variants, with a pooled four-category result only when all four category samples are available. MAE remains primary; the notebook also reports WAPE, RMSE and bias. Pooled scores are computed from individual observations, not averaged category metrics. A/B differences describe predictive setups conditional on advance commercial information, not causal effects. Notebook 09 has been executed with the currently available Naive, SARIMAX and XGBoost outputs; the interrupted Timestral run prevents a complete all-method comparison.
+Notebook 09 closes with a summary of the research questions, the pooled MAE and equal-weight WAPE results, the direction of A/B changes, and limitations of the saved-forecast comparison.
+
+Alongside pooled MAE, notebook 09 provides a complementary ranking by the arithmetic mean of the four category WAPEs. Each category receives equal weight, and the ranking requires defined WAPE for all variants in all four categories on the common evaluation samples.
+
+Notebook 09 includes a dedicated bias comparison across methods and settings on the strict common sample, with a pooled chart and one category comparison panel per method. Pooled bias can hide offsetting overprediction and underprediction across categories.
+
+Notebook 09 reads the four-category forecast files, reports availability and exclusions, and compares methods and settings on observations shared by Naive and all six model-setting variants, with a pooled four-category result only when all four category samples are available. MAE remains primary; the notebook also reports WAPE, RMSE and bias. Pooled scores are computed from individual observations, not averaged category metrics. A/B differences describe predictive setups conditional on advance commercial information, not causal effects. Notebook 09 has been executed with the currently available Naive, SARIMAX and XGBoost outputs; the interrupted Timestral run prevents a complete all-method comparison.
 
 ### Four-category Naive benchmark
 

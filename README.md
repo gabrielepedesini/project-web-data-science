@@ -45,7 +45,7 @@ Run the notebooks from the repository root or the `notebooks/` directory, in thi
 6. [06_sarimax.ipynb](notebooks/06_sarimax.ipynb): compare eight SARIMAX orders per category and setting, then evaluate per-series forecasts.
 7. [07_xgboost.ipynb](notebooks/07_xgboost.ipynb): select and evaluate both XGBoost settings separately for each category.
 8. [08_timestral.ipynb](notebooks/08_timestral.ipynb): select a history length per category and evaluate both Timestral settings.
-9. [09_model_comparison.ipynb](notebooks/09_model_comparison.ipynb): compare forecasts by category, information setting and pooled across categories on aligned observations. Missing model outputs are reported; rerun after the model notebooks finish.
+9. [09_model_comparison.ipynb](notebooks/09_model_comparison.ipynb): compare forecasts on aligned observations by category, store, price-reduction subgroup and information setting, with a pooled summary. Missing model outputs are reported; rerun after the model notebooks finish.
 
 Notebooks 02 and 03 create one weekly feature CSV per category and one coverage CSV in `data/processed/`. Notebook 02 writes the weekly datasets; notebook 03 adds features to the same files. If notebook 02 is rerun, rerun notebook 03 before notebook 04 and the model notebooks. Product-level rows are not exported.
 
