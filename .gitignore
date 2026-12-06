@@ -4,3 +4,11 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 
+# Generated LaTeX report files
+/latex-draft/*.aux
+/latex-draft/*.log
+/latex-draft/*.out
+/latex-draft/*.synctex.gz
+/latex-draft/technical-report.pdf
+/technical-report.html
+/technical-report.pdf

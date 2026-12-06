@@ -1,69 +1,79 @@
-ï»¿# Repository setup and usage
+# Repository setup and usage
+
+This repository contains notebooks for preparing weekly retail sales data, generating forecasts, comparing methods and producing the technical report. See [project-specification.md](project-specification.md) for the research design, current results and outstanding work.
 
 ## Setup
 
-Install Python 3.12 and Git. In a PowerShell terminal opened at the repository root, create the environment and install the requirements:
+Install Python 3.12 and Git. From the repository root in PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Select `.venv` as the notebook kernel in VS Code. To use JupyterLab instead, run:
+Select `.venv` as the notebook kernel in VS Code. Alternatively, start JupyterLab with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m jupyter lab
 ```
 
-Timestral uses CUDA when PyTorch detects a compatible NVIDIA GPU and otherwise uses the CPU. To install the CUDA 12.6 build on Windows with a compatible driver, run the command below after installing the requirements, then restart the notebook kernel:
+Run notebooks from the repository root or `notebooks/`. Timestral requires internet access to install the pinned Git implementation and download the pinned model weights. It uses CUDA when available and otherwise the CPU; exact GPU reproducibility is not guaranteed. For a CUDA-specific PyTorch installation, follow the [PyTorch installation instructions](https://pytorch.org/get-started/locally/). XGBoost on macOS also requires OpenMP.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install --force-reinstall --no-deps "torch==2.14.1+cu126" --index-url https://download.pytorch.org/whl/cu126
-```
+## Data and generated files
 
-For other systems or CUDA versions, follow the [PyTorch installation guide](https://pytorch.org/get-started/locally/). On macOS, XGBoost also requires OpenMP; with Homebrew, run `brew install libomp`.
-
-## Data
-
-Place `transactions.csv`, `products.csv`, `stores.csv` and `glossary.csv` in `data/raw/`. If the source workbook is available at `data/original/dunnhumby.xlsx`, generate the CSV files with:
+The planned source is dunnhumby's [Breakfast at the Frat](https://www.dunnhumby.com/source-files/). Place `transactions.csv`, `products.csv`, `stores.csv` and `glossary.csv` in `data/raw/`. If `data/original/dunnhumby.xlsx` is available, the CSVs can be produced with:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/convert_excel_to_csv.py
 ```
 
-The notebooks write intermediate files to `data/processed/` and forecasts to `data/forecasts/`. Check the data license before sharing source or derived files. `data/processed/` contains generated files that can be committed. Check the source license before sharing source or derived data, and inspect changes before committing.
+Notebooks 02 and 03 create or update category datasets in `data/processed/`; model notebooks write test forecasts to `data/forecasts/`. The current checkout contains raw, processed and forecast files, and some are tracked by Git. Source-data redistribution rights have not been verified: review licensing and the files included in a commit or upload before sharing the repository.
 
-## Run the notebooks
+## Notebook workflow
 
-Run the notebooks from the repository root or the `notebooks/` directory, in this order:
+Run in the following order when rebuilding the experiment:
 
-1. [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb): explore the source data.
-2. [02_data_cleaning_and_preparation.ipynb](notebooks/02_data_cleaning_and_preparation.ipynb): prepare eligible category-store series and weekly sales for all four categories.
-3. [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb): create historical and calendar features for each category-store series.
-4. [04_experimental_setup.ipynb](notebooks/04_experimental_setup.ipynb): define the shared chronological periods and display the validation windows.
-5. [05_naive.ipynb](notebooks/05_naive.ipynb): generate the Naive benchmark by category and pooled across categories.
-6. [06_sarimax.ipynb](notebooks/06_sarimax.ipynb): compare eight SARIMAX orders per category and setting, then evaluate per-series forecasts.
-7. [07_xgboost.ipynb](notebooks/07_xgboost.ipynb): select and evaluate both XGBoost settings separately for each category.
-8. [08_timestral.ipynb](notebooks/08_timestral.ipynb): select a history length per category and evaluate both Timestral settings.
-9. [09_model_comparison.ipynb](notebooks/09_model_comparison.ipynb): compare forecasts on aligned observations by category, store, price-reduction subgroup and information setting, with a pooled summary. Missing model outputs are reported; rerun after the model notebooks finish.
+1. [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb): inspect the four categories, coverage and potential inputs.
+2. [02_data_cleaning_and_preparation.ipynb](notebooks/02_data_cleaning_and_preparation.ipynb): prepare weekly category-store data and coverage.
+3. [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb): add sales-history, calendar and commercial features.
+4. [04_experimental_setup.ipynb](notebooks/04_experimental_setup.ipynb): describe the shared periods and inputs.
+5. [05_naive.ipynb](notebooks/05_naive.ipynb): produce the most-recent-sales benchmark.
+6. [06_sarimax.ipynb](notebooks/06_sarimax.ipynb): select and evaluate SARIMAX forecasts.
+7. [07_xgboost.ipynb](notebooks/07_xgboost.ipynb): select and evaluate XGBoost forecasts.
+8. [08_timestral.ipynb](notebooks/08_timestral.ipynb): select a history length and evaluate zero-shot Timestral forecasts.
+9. [09_model_comparison.ipynb](notebooks/09_model_comparison.ipynb): align saved forecasts and compare accuracy by category, store and information setting.
+10. [10_technical_report.ipynb](notebooks/10_technical_report.ipynb): assemble the report from saved forecasts, processed inputs and `colab/results/*_timing.json`; it exports five report figures as 300 DPI PNG files in `latex-draft/technical-report_files/`.
 
-Notebooks 02 and 03 create one weekly feature CSV per category and one coverage CSV in `data/processed/`. Notebook 02 writes the weekly datasets; notebook 03 adds features to the same files. If notebook 02 is rerun, rerun notebook 03 before notebook 04 and the model notebooks. Product-level rows are not exported.
+Notebook 02 overwrites the category datasets that notebook 03 augments. After rerunning 02, rerun 03 before the later notebooks. Model notebooks use [scripts/data_setup.py](scripts/data_setup.py) to assign shared periods at load time. SARIMAX, XGBoost and Timestral use three expanding validation folds and the final 26 weeks for test; Naive has no parameters to select. Model selection and forecasting can take substantial time.
 
-Notebook 04 describes the periods and model inputs. The model notebooks use `scripts/data_setup.py` to assign the shared periods at load time; no separate model or split CSVs are required. SARIMAX, XGBoost and Timestral use three expanding validation windows from the first 130 weeks and use the final 26 weeks for test. Naive has no parameters to select. Model validation searches can take considerable time.
-
-Timestral requires internet access to install its pinned implementation and download its pinned model weights. The default 209M weights occupy about 837 MB. The notebook enables PyTorch's deterministic settings, but Timestral temporarily disables the deterministic check in its CUDA scaler, so exact GPU reproducibility is not guaranteed.
-
-The final save section of each model notebook writes test forecasts, including excluded rows and forecast origins, to:
+The final save section of each model notebook writes test forecasts to:
 
 - `data/forecasts/naive/<category>_forecast.csv`
-- `data/forecasts/sarimax/<category>/setting_a.csv` and `setting_b.csv`
-- `data/forecasts/xgboost/<category>/setting_a.csv` and `setting_b.csv`
-- `data/forecasts/timestral/<category>/setting_a.csv` and `setting_b.csv`
+- `data/forecasts/<method>/<category>/setting_a.csv` and `setting_b.csv`, where `<method>` is `sarimax`, `xgboost` or `timestral`
 
-Setting A uses sales history and calendar; setting B adds forecast-week price and promotion summaries. SARIMAX compares eight non-seasonal orders with calendar regressors, selecting separately for A and B on validation. Inspect the convergence diagnostics and validation scores displayed in the notebook. The search can take considerable time, and results are written only after the final save section runs.
+The comparison notebooks use saved forecasts; their presence does not establish how the Timestral files were produced. Verify its run and configuration before treating its results as definitive. [scripts/metrics.py](scripts/metrics.py) provides MAE, WAPE, RMSE and bias; [scripts/forecast_plots.py](scripts/forecast_plots.py) provides store-level plots. Notebook 10 defines the shared style for its configuration-colour figures.
 
-The notebooks use `scripts/forecast_plots.py` for store-level metric plots. The notebooks use `scripts/metrics.py` for MAE, WAPE, RMSE and bias. The functions require aligned, non-empty and finite observations. They do not select common store-weeks; WAPE is undefined when total actual sales are zero. See [project-specification.md](project-specification.md) for the experiment, current results and limitations.
+## Timing runs
 
-## Colab runtime measurements
+[colab/README.md](colab/README.md) explains the standalone timing notebooks and their different workloads. The four recorded JSON files in `colab/results/` are read by notebook 10. They record one validation and one test duration per method; they do not establish the provenance of the forecasts used for the accuracy comparison. Verify licensing before uploading the prepared data to Colab or Drive.
 
-For a standalone copy of the four model notebooks, prepared inputs and timing instructions, see [colab_timing/README.md](colab_timing/README.md). The copy measures validation and test when rerun; it does not write forecast files. Its derived CSVs are local and ignored by Git. Check the data licence before uploading or sharing them.
+## LaTeX report
+
+[latex-draft/technical-report.tex](latex-draft/technical-report.tex) is a snapshot of notebook 10, not an automatically generated live view. It uses [polimi-title-page.tex](latex-draft/polimi-title-page.tex), the logo in `latex-draft/polimi-assets/` and the five PNG figures in `latex-draft/technical-report_files/`. The cover is adapted from the Politecnico di Milano 3I classical-format template, while the report styling follows the article-format template. Edit the bracketed cover fields in `technical-report.tex` before delivery; this is not the unmodified thesis template.
+
+To compile the report with a LaTeX distribution, run twice from `latex-draft/`:
+
+```powershell
+pdflatex -interaction=nonstopmode -halt-on-error technical-report.tex
+pdflatex -interaction=nonstopmode -halt-on-error technical-report.tex
+```
+
+The generated PDF and compilation files are ignored by Git. The LaTeX snapshot must be updated separately after changes to notebook text or figures. Notebook 10 can also be exported as HTML without code:
+
+```powershell
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to html --no-input notebooks/10_technical_report.ipynb
+```
+
+## Tests
+
+Do not create, add or run software tests in this repository. This restriction does not refer to the experiment's chronological test period.
