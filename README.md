@@ -77,3 +77,7 @@ The generated PDF and compilation files are ignored by Git. The LaTeX snapshot m
 ## Tests
 
 Do not create, add or run software tests in this repository. This restriction does not refer to the experiment's chronological test period.
+
+## Figure accessibility previews
+
+After generating the report figures, run `.\.venv\Scripts\python.exe scripts/audit_figures.py` from the repository root to regenerate the color-vision and grayscale contact sheets and contrast measurements in `accessibility-audit/`. The previews use the Machado et al. simulation implemented by Colorspacious; they are not a certification of accessibility.

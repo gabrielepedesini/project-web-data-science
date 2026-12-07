@@ -27,7 +27,7 @@
 \titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{bluePoli}}{}{0em}{}
 \titlespacing*{\subsubsection}{0pt}{1.8ex plus .4ex minus .2ex}{0.7ex}
 \captionsetup{font=small,labelfont={color=bluePoli,bf},labelsep=colon,skip=7pt}
-\captionsetup[figure]{justification=centering,margin=0.02\textwidth}
+\captionsetup[figure]{justification=centering,margin=0.02\textwidth,skip=5pt}
 \captionsetup[table]{justification=centering}
 \pagestyle{fancy}
 \fancyhf{}
@@ -45,8 +45,8 @@
 \newcommand{\reportcourse}{Web \& Data Science}
 \newcommand{\reportauthorone}{Calugaru Stefan}
 \newcommand{\reportauthortwo}{Pedesini Gabriele}
-\newcommand{\reportidone}{[Student ID]}
-\newcommand{\reportidtwo}{[Student ID]}
+\newcommand{\reportidone}{[315446]}
+\newcommand{\reportidtwo}{[304425]}
 \newcommand{\reportyear}{2026--2027}
 
 \begin{document}
@@ -67,7 +67,7 @@ We also compare forecasts with and without price and promotion information for t
 
 \subsection{2. Data and preparation}
 
-We use dunnhumby's \href{https://www.dunnhumby.com/source-files/}{\emph{Breakfast at the Frat}} dataset, a real-world-inspired retail dataset containing weekly sales, prices and promotional information for products across multiple stores and four product categories: BAG SNACKS, COLD CEREAL, FROZEN PIZZA and ORAL HYGIENE PRODUCTS. The data cover 156 consecutive weeks, from 14 January 2009 to 4 January 2012.
+We use dunnhumby's \href{https://www.dunnhumby.com/source-files/}{\emph{Breakfast at the Frat}} dataset, a real-world retail dataset containing weekly sales, prices and promotional information for products across multiple stores and four product categories: BAG SNACKS, COLD CEREAL, FROZEN PIZZA and ORAL HYGIENE PRODUCTS. The data cover 156 consecutive weeks, from 14 January 2009 to 4 January 2012.
 
 The original observations refer to individual products, stores and weeks. To match the research question, we sum recorded product sales within each category and store to obtain a separate weekly sales series for each category-store pair.
 
@@ -98,20 +98,26 @@ For methods that support external inputs, we compare two information settings:
 
 \subsubsection{3.2 Evaluation measures}
 
+For each evaluated category-store-week $i$, let $y_i$ be actual sales and $\hat{y}_i$ the forecast. Let $n$ be the number of evaluated observations.
+
 We use four complementary measures to assess different aspects of forecast error:
 
 \begin{itemize}
 
 \item \textbf{Mean absolute error (MAE)} is the average absolute difference between forecast and actual sales, in units. It is our primary measure because it expresses a typical error in the same units as sales.
+\[\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} |\hat{y}_i-y_i|\]
 
 
 \item \textbf{Weighted absolute percentage error (WAPE)} relates total absolute error to total actual sales, expressed as a percentage. It helps compare error relative to sales volume and is undefined when total actual sales are zero.
+\[\mathrm{WAPE} = 100\,\frac{\sum_{i=1}^{n}|\hat{y}_i-y_i|}{\sum_{i=1}^{n}y_i}\%\]
 
 
 \item \textbf{Root mean squared error (RMSE)} also measures error in units, but gives greater weight to large errors. It complements MAE by showing how strongly large misses affect performance.
+\[\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i-y_i)^2}\]
 
 
 \item \textbf{Bias} is the average forecast minus actual sales, in units. It indicates the direction of errors: positive values mean overprediction on average, while negative values mean underprediction. Opposite errors can cancel out.
+\[\mathrm{Bias} = \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i-y_i)\]
 
 
 \end{itemize}
@@ -123,7 +129,7 @@ Lower MAE, WAPE and RMSE indicate more accurate forecasts; bias is interpreted b
 
 \textbf{Naive} predicts the most recent observed weekly sales for each category-store series. It has no price-and-promotion variant.
 
-\textbf{SARIMAX} models each category-store sales series separately. To select its structure, we compare eight non-seasonal orders defined by three parameters: \(p\), \(d\) and \(q\). Each parameter can take the value 0 or 1. For each category and information setting, we select the order with the lowest MAE across stores and validation weeks, provided that all validation fits converge and all required predictions are available. The selected order is shared by the stores in that category and setting, while the model parameters are fitted separately for each store.
+\textbf{SARIMAX} models each category-store sales series separately. To select its structure, we compare eight orders defined by three parameters: \(p\), \(d\) and \(q\). Each parameter can take the value 0 or 1. For each category and information setting, we select the order with the lowest MAE across stores and validation weeks, provided that all validation fits converge and all required predictions are available. The selected order is shared by the stores in that category and setting, while the model parameters are fitted separately for each store.
 
 \textbf{XGBoost} fits a global model across eligible stores for each category and setting. It uses store identifiers, calendar variables, sales lags of one, two and four weeks, and the mean of the preceding four weeks. Depth, learning rate and boosting rounds are selected using an absolute-error objective and validation MAE. Models remain fixed within each block while history inputs update.
 
@@ -136,7 +142,7 @@ Lower MAE, WAPE and RMSE indicate more accurate forecasts; bias is interpreted b
 
 To compare the forecasting methods fairly, we evaluate all of them on the same store-weeks in each category. We exclude 17 observations for which at least one method or setting did not produce an evaluable forecast. The resulting common sample contains \textbf{7,861 observations} across the four categories.
 
-Table 1 brings the results together across categories.
+The overall results combine the four categories (Table 1).
 
 
 \begin{table}[H]
@@ -158,21 +164,15 @@ Timestral B & 33.21 & 17.02 & 60.34 & +2.42 \\
 \caption{Overall forecast accuracy: WAPE in \%, other errors in units}\label{tab:overall}
 \end{table}
 
-\textbf{Timestral B achieves the lowest overall error:} its MAE is 33.21 units, compared with 40.93 units for Naive, a reduction of approximately 18.9\%. It also has the lowest WAPE (17.02\%) and RMSE (60.34 units). XGBoost B follows with an MAE of 34.23 units.
+\paragraph{Pooled results.} Timestral B has the lowest MAE (33.21 units), 18.9\% below Naive (40.93). It also has the lowest WAPE (17.02\%) and RMSE (60.34 units). XGBoost B ranks second by MAE (34.23 units).
 
-For each of the three methods, the pooled MAE is lower in setting B than in setting A. The reduction is 5.61 units for SARIMAX, 1.85 for XGBoost and 4.55 for Timestral. This suggests that the \textbf{additional inputs are useful} in the pooled comparison, although their contribution differs across methods. Results by category, presented below, show that the improvement is not uniform.
+Adding price and promotion inputs reduces pooled MAE for all three supported methods: by 5.61 units for SARIMAX, 1.85 for XGBoost and 4.55 for Timestral. The size of the improvement differs across methods and categories. These results assume that the commercial inputs are known at the forecast origin.
 
-Alongside these accuracy measures, \textbf{bias adds a different perspective.} SARIMAX tends to overpredict overall, with positive bias in both settings. XGBoost B has the bias closest to zero (-0.47 units), while Timestral B has a bias of +2.42 units.
+SARIMAX has positive bias in both settings. XGBoost B has the bias closest to zero ($-0.47$ units), while Timestral B has a bias of $+2.42$ units. Bias can hide offsetting errors and should be considered alongside MAE.
 
+\paragraph{Equal-weight category comparison.} Pooled MAE can be influenced more strongly by categories with higher sales and larger errors in units. To give each category equal weight, we calculate WAPE separately for each category and average the four percentages. This mean differs from pooled WAPE.
 
-To complement these pooled results, we also consider how the categories contribute.
-
-The overall MAE compares forecast errors in units sold across all observations. However, the four categories have different sales volumes: a category with higher sales can also have larger errors in units and therefore have more influence on the pooled result. We use a second comparison to examine performance relative to each category's sales volume and give the categories equal weight.
-
-For each forecasting method, we first calculate WAPE separately for each category. We then take the arithmetic mean of those four percentages, so that each category contributes equally to the final score, which is different from pooled WAPE.
-
-
-
+Timestral B remains first with a mean category WAPE of 17.19\%. SARIMAX B ranks third, compared with fifth by pooled MAE. This comparison changes both the error measure and the category weighting, so the ranking change cannot be attributed to either factor alone.
 
 \begin{table}[H]
 \centering
@@ -193,19 +193,17 @@ Naive & 22.11 \\
 \caption{Equal-weight comparison across categories}\label{tab:equal-wape}
 \end{table}
 
-Under this comparison, \textbf{Timestral B} has the lowest mean category WAPE, at \textbf{17.19\%}, and remains first in the ranking. \textbf{SARIMAX B} moves from fifth place by pooled MAE to third by mean category WAPE. Both the error measure and the way categories are weighted change in this comparison, so the change in ranking cannot be attributed to either factor alone.
-
-\clearpage
-
 \subsubsection{5.2 Differences across categories}
 
 The overall comparison combines errors from all four categories, but it does not show whether the same method performs best in each one. We therefore calculate MAE separately for every category, using the same store-weeks for all methods within that category.
 
-Figure 1 shows the MAE for each method and information setting in each category: \textbf{lower MAE means a more accurate forecast}. All panels use the same horizontal scale, and bold values indicate the lowest MAE in each category.
+A lower MAE indicates a more accurate forecast. The category-level comparison uses the same horizontal scale in every panel, with the lowest MAE in each category shown in bold (Figure 1).
 
 The lowest MAE is achieved by:
 
 \begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
 
 \item \textbf{XGBoost B} for BAG SNACKS (20.85 units) and ORAL HYGIENE PRODUCTS (8.56 units);
 
@@ -223,18 +221,18 @@ Thus, while Timestral B has the lowest pooled MAE, it does not lead in every cat
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio]{technical-report_files/mae_by_category.png}
+\includegraphics[width=\linewidth,height=.45\textheight,keepaspectratio,trim=0 43 0 0,clip]{technical-report_files/mae_by_category.png}
 \caption{One-week forecast MAE by category and method.}
 \end{figure}
 
-Figure 2 compares settings A and B for each method and category. Each bar shows MAE in setting A minus MAE in setting B: a positive value means the additional information reduces the error, while a negative value means it increases. Adding price and promotion information lowers MAE in \textbf{9 of the 12} comparisons and raises it in the other three.
+The difference between MAE in setting A and setting B indicates how forecast accuracy changes with additional information: a positive value means the error decreases, while a negative value means it increases. Adding price and promotion information lowers MAE in \textbf{9 of the 12} method-category comparisons and raises it in the other three (Figure 2).
 
 The largest decrease is for SARIMAX in COLD CEREAL, from 110.83 to 95.96 units; the next largest is for Timestral in the same category, from 90.84 to 79.49 units. All three methods have lower MAE in FROZEN PIZZA and ORAL HYGIENE PRODUCTS. MAE instead increases for SARIMAX and Timestral in BAG SNACKS and for XGBoost in COLD CEREAL.
 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio]{technical-report_files/commercial_input_mae_difference.png}
+\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio,trim=0 5 0 0,clip]{technical-report_files/commercial_input_mae_difference.png}
 \caption{Change in MAE after adding price and promotion information.}
 \end{figure}
 
@@ -242,7 +240,7 @@ The largest decrease is for SARIMAX in COLD CEREAL, from 110.83 to 95.96 units; 
 
 The category results combine forecast errors from all stores. However, an overall score can hide differences between stores: a method may forecast sales accurately in some stores and less accurately in others.
 
-To examine this variation, we calculate one MAE per store for each category and forecasting variant. The graph shows whether these errors are similar across stores or vary widely. Each store contributes one value, even if some stores have fewer evaluation weeks than others. Each category uses a different horizontal scale so that the distribution of errors is easier to see, especially where MAE values are smaller.
+To examine this variation, we calculate one MAE per store for each category and forecasting variant. The distribution of these errors shows how widely accuracy varies across stores (Figure 3). Each store contributes one value, even if some stores have fewer evaluation weeks than others. Each category uses a different horizontal scale so that the distribution of errors is easier to see, especially where MAE values are smaller.
 
 In each boxplot, the line marks the median and the box contains the middle 50\% of store MAEs, known as the interquartile range (IQR). Whiskers extend to the most extreme observations within 1.5 times the IQR; circles mark stores beyond them.
 
@@ -251,7 +249,7 @@ The variant with the lowest median store MAE is not always the one with the lowe
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio]{technical-report_files/store_mae_distribution.png}
+\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio,trim=0 43 0 0,clip]{technical-report_files/store_mae_distribution.png}
 \caption{Distribution of store-level MAE by category.}
 \end{figure}
 
@@ -259,12 +257,13 @@ The variant with the lowest median store MAE is not always the one with the lowe
 
 MAE tells us how large forecast errors are, but not whether forecasts tend to be too high or too low. \textbf{Bias} adds this information: it is the average forecast minus actual sales. A positive bias means the model overpredicts on average; a negative bias means it underpredicts.
 
-Figure 4 shows the average bias across all common category-store-weeks, giving each observation equal weight. A bias close to zero does not necessarily mean small errors: overpredictions and underpredictions can cancel each other out.
+The pooled bias averages errors across all common category-store-weeks, giving each observation equal weight (Figure 4). A bias close to zero does not necessarily mean small errors: overpredictions and underpredictions can cancel each other out.
 
+SARIMAX overpredicts on average in both settings, while XGBoost underpredicts. Adding price and promotion information brings the pooled bias closer to zero for all three methods. XGBoost B has the smallest absolute bias (-0.47 units), followed by Naive (+0.70 units).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio]{technical-report_files/forecast_bias_overall.png}
+\includegraphics[width=\linewidth,height=.28\textheight,keepaspectratio,trim=0 19 0 0,clip]{technical-report_files/forecast_bias_overall.png}
 \caption{Overall forecast bias by method and setting.}
 \end{figure}
 
@@ -275,6 +274,8 @@ We compare the elapsed time recorded for each method during validation and testi
 \textbf{During validation}, the methods perform different amounts of work:
 
 \begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
 
 \item \textbf{SARIMAX} compares eight model orders.
 
@@ -290,22 +291,38 @@ We compare the elapsed time recorded for each method during validation and testi
 
 \end{itemize}
 
-\textbf{During testing}, the recorded time includes final model fitting where applicable and forecasting. The times therefore compare complete procedures with different workloads. Figure 5 shows one recorded duration per method and phase, using the same logarithmic scale in both panels.
+\textbf{During testing}, the recorded time includes final model fitting where applicable and forecasting. The times therefore compare complete procedures with different workloads. The recorded durations for each method and phase are compared on a shared logarithmic scale (Figure 5). CPU and CUDA identify the execution device. The Naive validation point is omitted for visual simplicity, but its measurement remains in the recorded results.
 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio]{technical-report_files/runtime_by_model.png}
-\caption{Recorded execution times for validation and test.}
+\includegraphics[width=\linewidth,height=.25\textheight,keepaspectratio,trim=0 15 0 0,clip]{technical-report_files/runtime_by_model.png}
+\caption{Recorded validation and test times by model.}
 \end{figure}
 
+\clearpage
 \subsection{6. Conclusions}
 
-This study compared four approaches to forecasting one-week-ahead category sales for individual stores: Naive, SARIMAX, XGBoost and zero-shot Timestral. We also examined whether giving the models price and promotion information for the forecast week improves accuracy. All comparisons use the same available category-store-weeks across methods.
+\paragraph{What we did.} We investigated which forecasting methods best predict weekly category sales for individual stores, and whether forecast-week price and promotion information improves accuracy. We compared the most recent sales benchmark (Naive), one SARIMAX model per series, a global XGBoost model for each category and zero-shot Timestral across four product categories.
 
-Across the four categories, \textbf{Timestral B} has the lowest pooled MAE, at 33.21 units, compared with 40.93 for Naive. The best method differs by category: \textbf{XGBoost B} has the lowest MAE for Bag Snacks and Oral Hygiene Products, \textbf{Timestral B} for Cold Cereal, and \textbf{SARIMAX B} for Frozen Pizza. The store-level analysis also shows that errors vary across stores and that the method with the lowest median store MAE can differ from the method with the lowest pooled category MAE.
+Forecasts were produced one week ahead using a rolling chronological protocol. We compared the methods on the same 7,861 evaluable category-store-weeks. MAE was the primary measure; WAPE, RMSE and bias provided complementary views of the errors.
 
-Adding price and promotion information reduces MAE in \textbf{9 of the 12} method-category comparisons, but increases it in the other three. All three methods improve in Frozen Pizza and Oral Hygiene Products; the results are mixed in Bag Snacks and Cold Cereal. Setting B also brings the pooled bias closer to zero for all three models. The recorded execution times also differ across methods, but include different workloads and computational configurations.
+\paragraph{Forecast accuracy.} Across all common category-store-weeks, Timestral B had the lowest average absolute error: 33.21 units, compared with 40.93 for Naive. This is a reduction of approximately 18.9\%, meaning that its forecasts were closer to actual sales on average. Timestral B also had the lowest pooled WAPE and RMSE.
 
+To compare categories more evenly, we also calculated WAPE separately for each category and averaged the four percentages. This gives each category equal weight and differs from pooled WAPE. Timestral B remained first at 17.19\%, followed by XGBoost B at 17.49\% and SARIMAX B at 18.46\%.
+
+This overall result does not mean that Timestral B was the most accurate in every category. XGBoost B had the lowest MAE for Bag Snacks and Oral Hygiene Products, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza. The ranking therefore depends on which category is being forecast.
+
+\paragraph{Price and promotion information.} Adding forecast-week price and promotion information lowered MAE in 9 of the 12 method-category comparisons, but raised it in the other three. All three methods improved for Frozen Pizza and Oral Hygiene Products. In Bag Snacks, MAE increased for SARIMAX and Timestral; in Cold Cereal, it increased for XGBoost.
+
+These findings suggest that commercial inputs can improve forecasts, but their contribution varies by method and category. Setting B brought pooled bias closer to zero for all three methods, although opposite errors can cancel and a lower bias does not guarantee a lower MAE.
+
+\paragraph{Limitations.} The following limitations should be considered when interpreting these results:
+\begin{itemize}
+\item \textbf{Limited data.} The dataset covers only 156 weeks, about three years, leaving few annual cycles for model selection and evaluation. The data are real-world, and demand, promotions and product availability may change over time. Such changes can make forecasts less reliable; stationarity has not been established.
+\item \textbf{Future information.} Setting B assumes that prices and promotions for the forecast week are known in advance.
+\item \textbf{Model limitations.} Naive cannot anticipate changes or use commercial inputs. SARIMAX fits each store separately and its linear structure may miss complex retail patterns. XGBoost depends on the selected features and historical patterns.
+\item \textbf{Timestral pretraining.} Timestral is pretrained, and we cannot establish whether it saw this dataset or related data during training. Prior exposure could affect its results, but this remains unconfirmed.
+\end{itemize}
 
 \end{document}
