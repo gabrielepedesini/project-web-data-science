@@ -12,3 +12,9 @@ __pycache__/
 /latex-draft/technical-report.pdf
 /technical-report.html
 /technical-report.pdf
+
+# LaTeX compilation files
+/latex/*.aux
+/latex/*.log
+/latex/*.out
+/latex/*.synctex.gz

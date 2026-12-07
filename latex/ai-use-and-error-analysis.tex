@@ -1,0 +1,76 @@
+﻿\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage[english]{babel}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=bluePoli}
+\definecolor{bluePoli}{cmyk}{0.4,0.1,0,0.4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{bluePoli}}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{2.5ex plus .5ex minus .2ex}{1.1ex}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\begin{document}
+\subsection{AI Use and Error Analysis}
+
+\textbf{Tools and roles.} We used ChatGPT to support the project through two interfaces, each with a distinct role:
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\item \textbf{Codex in VS Code.} Our main tool for repository work was GPT 6.1 Terra with medium reasoning effort. It was used inside the VS Code environment. It supported the creation, organization and revision of notebooks, both in their content and, especially, their presentation and formatting. It also assisted with plot creation.
+\item \textbf{ChatGPT web chat.} We used various models and reasoning efforts for brainstorming, refining the research question, identifying possible datasets and planning the stages of the project. The chat also contributed to the development of the plots.
+\end{enumerate}
+
+\textbf{Working process and responsibility.} The project was developed through an iterative process led by the team. We discussed the objectives and planned the work independently, then used ChatGPT to develop and challenge our ideas. Its responses were assessed against our plans and informed further discussion, revisions and prompts. This process allowed us to use AI to accelerate parts of the work while retaining responsibility for the research decisions, interpretation and final materials.
+
+Our experience with these tools led to the following observations:
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\item \textbf{Research direction.} Initial suggestions did not provide a sufficiently useful direction for the study and required repeated correction, particularly at the level of research strategy. A plausible response did not necessarily provide a focused question or make suitable use of the available data.
+
+\item \textbf{Code and communication.} Generated code often lacked comments, while explanations used unnecessarily complex English. We added guidance to \texttt{AGENTS.md}, but Codex sometimes ignored it or reintroduced corrected issues, requiring further review.
+\item \textbf{Notebook editing.} We found that Codex had more difficulty realizing and revising content directly in Colab notebooks than producing the same material separately as Markdown. Often the generated content in the notebook format was less clear and required more manual adjustments than the same content produced in Markdown.
+
+\item \textbf{Visualizations.} Chart proposals often had substantial problems: some used a chart type unsuited to the available data, while others were difficult to understand even though we knew the underlying results. Formatting also required attention, including missing elements, alignment and the ordering of information.
+
+We also tried a visualization skill from the \href{https://github.com/K-Dense-AI/scientific-agent-skills/tree/main}{K-Dense AI scientific agent skills} repository with Codex. Although it improved some visual details, it did not substantially improve the overall results and changed some existing charts more than we intended. We therefore decided not to continue using it.
+
+The approach that worked best began with assembling the data and deciding which chart would represent it most clearly. We then asked Codex to produce the figure and used the ChatGPT web chat to review and refine it, providing additional context and asking it to approach the task as a data and visualization specialist. We reviewed the resulting suggestions and revised the figures accordingly.
+
+\item \textbf{Checking outputs and limitations.} Reviewing suggestions, correcting responses and refining prompts were central to our use of AI. Code, text and figures contained errors, sometimes because the AI made assumptions that did not reflect the data or the project. Identifying and correcting these issues required substantial work on our part.
+\end{itemize}
+
+\textbf{Reflection.} AI helped us work more efficiently by suggesting relevant libraries, model implementations and ways to structure plots. Finding and developing these independently would have required substantially more time. Its use nevertheless required care and active involvement from the team: we reviewed its outputs, assessed their suitability, corrected errors and refined our requests when the results did not meet our needs.
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

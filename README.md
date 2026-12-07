@@ -1,4 +1,4 @@
-# Repository setup and usage
+﻿# Repository setup and usage
 
 This repository contains notebooks for preparing weekly retail sales data, generating forecasts, comparing methods and producing the technical report. See [project-specification.md](project-specification.md) for the research design, current results and outstanding work.
 
@@ -74,6 +74,8 @@ The generated PDF and compilation files are ignored by Git. The LaTeX snapshot m
 .\.venv\Scripts\python.exe -m jupyter nbconvert --to html --no-input notebooks/10_technical_report.ipynb
 ```
 
+The standalone AI-use and error-analysis document is [latex/ai-use-and-error-analysis.tex](latex/ai-use-and-error-analysis.tex). Compile it from `latex/` with `pdflatex -interaction=nonstopmode -halt-on-error ai-use-and-error-analysis.tex`.
+
 ## Tests
 
 Do not create, add or run software tests in this repository. This restriction does not refer to the experiment's chronological test period.
@@ -81,3 +83,4 @@ Do not create, add or run software tests in this repository. This restriction do
 ## Figure accessibility previews
 
 After generating the report figures, run `.\.venv\Scripts\python.exe scripts/audit_figures.py` from the repository root to regenerate the color-vision and grayscale contact sheets and contrast measurements in `accessibility-audit/`. The previews use the Machado et al. simulation implemented by Colorspacious; they are not a certification of accessibility.
+
