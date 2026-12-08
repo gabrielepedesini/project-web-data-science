@@ -1,18 +1,25 @@
-﻿# Oral presentation plan
+# Oral presentation plan
 
-## Objective and timing
+## Current deck and rehearsal timing
 
-Present the research question, experimental setup and main findings in six minutes. Use six slides, including the cover, and switch speakers once. Speaker 1 presents slides 1–3; Speaker 2 presents slides 4–6. Allow approximately three minutes per speaker.
+The [HTML deck](presentation.html) has ten slides and one speaker handover. The times below are rehearsal targets for a six-minute slot.
 
-| Slide | Topic | Time | Speaker |
-| --- | --- | --- | --- |
-| 1 | Title and research question | 20 seconds | 1 |
-| 2 | Dataset and preparation | 60 seconds | 1 |
-| 3 | Methods and forecasting protocol | 100 seconds | 1 |
-| 4 | Overall and category results | 70 seconds | 2 |
-| 5 | Price and promotion information | 65 seconds | 2 |
-| 6 | Conclusions and limitations | 45 seconds | 2 |
-| **Total** | | **6 minutes** | |
+| Slide | Topic | Seconds | Speaker |
+| --- | --- | ---: | --- |
+| 1 | Title and research questions | 20 | 1 |
+| 2 | Dataset and preparation | 40 | 1 |
+| 3 | Four forecasting methods | 40 | 1 |
+| 4 | Chronological split and validation folds | 45 | 1 |
+| 5 | Settings A and B | 35 | 1 |
+| 6 | Overall forecast error | 40 | 2 |
+| 7 | Results by category | 35 | 2 |
+| 8 | Impact of prices and promotions | 50 | 2 |
+| 9 | Conclusions | 25 | 2 |
+| 10 | Limitations | 30 | 2 |
+
+## Speaking notes from the earlier outline
+
+Use these by topic. The methods, evaluation and settings are now separate slides. The results and the conclusions are also split across slides.
 
 ## Slide 1 — Weekly retail sales forecasting
 
@@ -34,11 +41,11 @@ Present the research question, experimental setup and main findings in six minut
 
 **On the slide:** 
 
-Add three figures: **156 weeks**, **4 categories**, and **303 eligible category-store series**. Name the four categories: Bag Snacks, Cold Cereal, Frozen Pizza and Oral Hygiene Products.
+Show **156 weeks**, **77 U.S. stores**, **January 2009 to January 2012**, and **4 product categories**. The store total refers to the source dataset. After filtering for complete weekly coverage, 76 stores remain in each of the first three categories and 75 in Oral Hygiene Products. Name the four categories: Bag Snacks, Cold Cereal, Frozen Pizza and Oral Hygiene Products.
 
 **Suggested speech:**
 
-> We use dunnhumby's Breakfast at the Frat dataset, which the provider describes as real-world. It contains weekly product-level sales and commercial information across stores. The data cover 156 weeks and four product categories. After applying our coverage rule, the comparison includes 303 category-store series.
+> We use dunnhumby's Breakfast at the Frat dataset, which the provider describes as real-world-inspired. It contains weekly product-level sales and commercial information across stores. The data cover 156 weeks and four product categories. After applying our coverage rule, the comparison includes 303 category-store series.
 >
 > For each category-store-week, we also summarize prices and promotions across recorded products.
 
@@ -98,7 +105,7 @@ Beside these values, use a small category summary:
 | Frozen Pizza | SARIMAX B |
 | Oral Hygiene Products | XGBoost B |
 
-Alternatively, adapt [the category MAE figure](../latex-draft/technical-report_files/mae_by_category.png) for slide readability. Keep the complete figure as a backup if it is too dense when projected.
+Alternatively, adapt [the category MAE figure](../latex/technical-report_files/mae_by_category.png) for slide readability. Keep the complete figure as a backup if it is too dense when projected.
 
 **Suggested speech:**
 
@@ -112,7 +119,7 @@ Alternatively, adapt [the category MAE figure](../latex-draft/technical-report_f
 
 **Purpose:** Answer the second research question without claiming a causal effect.
 
-**On the slide:** Use [the commercial-input MAE difference figure](../latex-draft/technical-report_files/commercial_input_mae_difference.png), enlarged enough to read, and highlight:
+**On the slide:** Use [the commercial-input MAE difference figure](../latex/technical-report_files/commercial_input_mae_difference.png), enlarged enough to read, and highlight:
 
 > **MAE decreases in 9 of 12 method-category comparisons**
 
@@ -150,8 +157,8 @@ Add a small note: *Timestral training-data overlap is unknown.*
 
 Do not include the backup slides in the six-minute presentation. Show them only if relevant questions arise.
 
-1. **Store-level errors and bias:** use [the store distribution](../latex-draft/technical-report_files/store_mae_distribution.png) and [the bias figure](../latex-draft/technical-report_files/forecast_bias_overall.png). Explain that pooled bias can hide positive and negative errors that cancel out.
-2. **Runtime and model limitations:** use [the runtime figure](../latex-draft/technical-report_files/runtime_by_model.png). The recorded times cover different workloads and hardware, so they are not a controlled comparison of model speed.
+1. **Store-level errors and bias:** use [the store distribution](../latex/technical-report_files/store_mae_distribution.png) and [the bias figure](../latex/technical-report_files/forecast_bias_overall.png). Explain that pooled bias can hide positive and negative errors that cancel out.
+2. **Runtime and model limitations:** use [the runtime figure](../latex/technical-report_files/runtime_by_model.png). The recorded times cover different workloads and hardware, so they are not a controlled comparison of model speed.
 3. **Validation and metrics:** be ready to describe the three expanding validation folds and explain MAE and WAPE in words. WAPE is undefined when total actual sales are zero.
 
 ## Design and rehearsal notes

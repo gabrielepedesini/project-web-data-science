@@ -1,4 +1,4 @@
-﻿# Project specification: Weekly retail sales forecasting
+# Project specification: Weekly retail sales forecasting
 
 ## Research question and scope
 
@@ -75,7 +75,7 @@ The present report does not include a promotional versus non-promotional subgrou
 - `scripts/data_setup.py`, `scripts/metrics.py` and `scripts/forecast_plots.py` provide shared loading, metrics and model-notebook plots. Notebook 10 defines the shared styling and PNG export for its report figures. `scripts/audit_figures.py` generates color-vision and grayscale previews and contrast measurements in `accessibility-audit/`.
 - `colab/` contains timing notebook copies, dependencies, data and four recorded timing JSON files. The recorded validation/test durations in seconds are Naive 0.29/0.30, SARIMAX 1453.20/67.07, XGBoost 391.50/5.70 and Timestral 1992.06/270.01. The first three records report CPU and Timestral reports CUDA. These are single recorded procedure durations, with different workloads and computational configurations; they do not establish the provenance of the forecasts.
 - `latex-draft/technical-report.tex`, `polimi-title-page.tex`, `polimi-assets/` and `technical-report_files/` contain the editable LaTeX report and its five PNG figures. The cover is adapted from the Politecnico di Milano classical-format template and names Calugaru Stefan and Pedesini Gabriele; student IDs and advisor fields remain placeholders. The report is a snapshot of notebook 10, not an automatically synchronized export. A compiled nine-page version including the cover was visually inspected; generated PDFs and LaTeX auxiliary files are ignored by Git.
-- `presentation/` contains `update1` and `update2` slides in PPTX and PDF. Their presence does not establish that the final presentation is complete. `latex/ai-use-and-error-analysis.tex` contains the standalone AI-use and error-analysis document, based on the team journal for 17, 18 and 26 November.
+- `presentation/` contains the earlier `update1` and `update2` slides, the oral presentation plan, and a twelve-slide HTML presentation with a PDF export. The presentation summarizes the saved exploratory comparison and assumes forecast-week commercial inputs are known in advance. Rehearsal and final review remain outstanding. `latex/ai-use-and-error-analysis.tex` contains the standalone AI-use and error-analysis document, based on the team journal for 17, 18 and 26 November.
 
 See [README.md](README.md) for setup, execution and report compilation. Do not create, add or run software tests; this instruction does not apply to the forecasting experiment's test period.
 

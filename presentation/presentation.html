@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly retail sales forecasting</title>
+<style>
+@page { size: 13.333333in 7.5in; margin: 0 }
+* { box-sizing: border-box }
+:root { --ink:#142d40; --blue:#08719a; --teal:#007b75; --soft:#eaf4f6; --muted:#526a78; --line:#d5e4e9; --red:#a64b51 }
+body { margin:0; background:#e2e8eb; font-family:Arial, Helvetica, sans-serif; color:var(--ink) }
+.slide { position:relative; width:1280px; height:720px; margin:20px auto; padding:48px 72px 64px; background:#fff; overflow:hidden; break-after:page; page-break-after:always }
+.slide:last-child { break-after:auto; page-break-after:auto }
+.kicker { font-size:15px; letter-spacing:2px; color:var(--blue); font-weight:700; text-transform:uppercase; margin-bottom:15px }
+h1,h2,h3,p { margin:0 } h1 { font-size:70px; line-height:1.04; letter-spacing:-2px } h2 { font-size:43px; line-height:1.08; letter-spacing:-1.3px; margin-bottom:16px } h3 { font-size:23px }
+.subtitle { font-size:21px; color:var(--muted); line-height:1.35; margin-top:13px }
+.footer { position:absolute; bottom:25px; left:72px; right:72px; display:flex; justify-content:space-between; color:#6a7e89; font-size:14px; border-top:1px solid var(--line); padding-top:11px }
+.cover { background:var(--ink); color:#fff; padding-top:107px }.cover .kicker { color:#8dd3e4; margin-bottom:24px }.cover h1 { max-width:900px }.cover .question { color:#e7f3f5; font-size:26px; line-height:1.4; margin-top:40px; border-left:5px solid #6ec7d4; padding-left:22px }.authors { position:absolute; bottom:91px; font-size:20px; color:#d5e7eb }.cover .footer { border-color:#486170; color:#b8cbd2 }
+.metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:43px }.metric { background:var(--soft); border-radius:5px; padding:28px 25px; min-height:160px }.metric strong { display:block; font-size:64px; line-height:1; color:var(--blue) }.metric span { display:block; font-size:22px; margin-top:12px }
+.label { text-transform:uppercase; letter-spacing:1px; font-size:15px; font-weight:bold; color:var(--blue) }.categories { margin-top:42px }.category-list { display:flex; gap:13px; margin-top:15px }.category-list span { flex:1; font-size:20px; font-weight:bold; padding:15px 0; border-top:3px solid #82bac9 }
+.data-note { font-size:21px; color:var(--muted); margin-top:27px }.data-note b { color:var(--ink) }
+.methods { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:29px }.method { background:#edf5f7; border-radius:4px; padding:20px; height:130px; font-size:19px; line-height:1.25 }.method b { display:block; color:var(--blue); font-size:23px; margin-bottom:9px }
+.timeline { display:flex; margin-top:27px; height:72px; color:white; font-size:19px; font-weight:bold }.timeline div { display:flex; flex-direction:column; justify-content:center; padding:0 20px; background:#227c9c; flex:5 }.timeline div+div { background:#204456; flex:2 }.timeline small { font-size:15px; font-weight:normal; margin-top:5px }
+.settings { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:22px }.setting { font-size:19px; line-height:1.3 }.setting b { color:var(--blue); font-size:23px }.note { color:var(--muted); font-size:15px; line-height:1.3; margin-top:16px }
+.result { display:grid; grid-template-columns: 1fr 1fr; gap:38px; margin-top:33px }.result h3 { margin-bottom:15px }.score { display:flex; align-items:baseline; gap:14px; padding:20px 22px; background:#e8f4f4; border-radius:4px }.score strong { font-size:62px; line-height:1; color:var(--teal) }.score span { font-size:20px; line-height:1.25 }.baseline { font-size:21px; color:var(--muted); margin-top:16px }.baseline b { color:var(--ink) }.delta { margin-top:20px; color:var(--teal); font-weight:bold; font-size:25px }
+.winner { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:13px 0; border-bottom:1px solid var(--line); font-size:20px }.winner b { color:var(--blue); white-space:nowrap }
+.commercial { display:grid; grid-template-columns: 270px 1fr; gap:45px; margin-top:35px }.big { font-size:96px; line-height:.95; font-weight:bold; color:var(--teal) }.big-text { font-size:23px; line-height:1.25; margin-top:17px }.matrix { width:100%; border-collapse:collapse; text-align:center; font-size:19px }.matrix th { font-size:16px; color:var(--muted); padding:0 9px 14px }.matrix td { padding:13px 9px; border-top:1px solid var(--line) }.matrix th:first-child,.matrix td:first-child { text-align:left }.matrix td:first-child { font-weight:bold }.up { color:#08746d; font-weight:bold }.down { color:var(--red); font-weight:bold }.legend { font-size:17px; color:var(--muted); margin-top:18px }
+.columns { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:36px }.panel { background:#eaf4f5; padding:28px; min-height:305px }.panel.limits { background:#f2f5f6 }.panel h3 { color:var(--blue); font-size:24px }.panel ul { margin:21px 0 0; padding-left:24px; font-size:23px; line-height:1.3 }.panel li { margin-bottom:20px }
+@media print { body { background:#fff } .slide { margin:0 } }
+
+.methods { grid-template-columns:repeat(2,1fr); gap:20px; margin-top:30px }
+.method { height:auto; min-height:170px; padding:22px 26px; border-left:4px solid var(--blue) }
+.method h3 { margin:8px 0; font-size:29px }
+.method p { font-size:19px; line-height:1.3 }
+.method p + p { margin-top:9px }
+.method p strong { color:var(--blue); margin-right:5px }
+.panel { min-height:235px }.panel h3 { margin-top:17px }
+.folds { margin:26px 0 }.fold { display:grid; grid-template-columns:94px 1fr; align-items:center; margin-bottom:11px; font-size:17px }
+.track { display:flex; background:#f0f3f5 }.track span,.track b { padding:9px 13px; white-space:nowrap }.track span { background:#e1edf0 }.track b { background:#bde0e8; width:19% }
+.overall { display:grid; grid-template-columns: 2.25fr 1fr; gap:55px; align-items:center; margin-top:25px }
+.barrow { display:grid; grid-template-columns:115px minmax(0,1fr) 61px; gap:11px; align-items:center; margin-bottom:11px; font-size:18px }.bar { height:25px; background:#8dafbd }.bar.best { background:#007b75 }.bar.base { background:#37586d }
+.figure { display:block; margin:15px auto 0; width:100%; height:450px; object-fit:contain }.figure + .note { margin-top:8px; text-align:center; font-size:17px }
+.takeaways { font-size:28px; line-height:1.35; padding-left:29px; margin-top:40px }.takeaways li { margin-bottom:28px }
+
+.dataset-content { display:grid; grid-template-columns:1fr 1fr; gap:44px; margin-top:22px }
+.dataset-coverage { padding:24px 28px; background:var(--ink); color:white; border-radius:8px }
+.dataset-coverage h3 { font-size:26px; margin-bottom:15px }
+.dataset-coverage h3 strong { font-size:40px; color:#a0e3e7 }
+.state-list { list-style:none; padding:0; margin:0 }
+.state-list li { display:grid; grid-template-columns:82px 1fr 28px; align-items:center; gap:12px; margin-top:9px; font-size:17px }
+.state-bar { height:9px; border-radius:8px; background:#a0e3e7 }
+.period { margin-top:21px; padding-top:14px; border-top:1px solid #597482 }
+.period p { font-size:21px; font-weight:bold; margin-bottom:10px }
+.period-dates { display:flex; justify-content:space-between; color:#d5e7eb; font-size:17px }
+.period-line { height:4px; background:#a0e3e7; border-radius:3px; margin:0 0 8px }
+.dataset .categories { margin-top:0; display:flex; flex-direction:column }
+.dataset .categories h3 { font-size:26px; margin-bottom:16px }
+.product-grid { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; flex:1 }
+.product-grid li { background:var(--soft); border-radius:6px; min-height:121px; padding:14px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; font-size:20px; font-weight:bold }
+.product-grid li span { font-size:35px; margin-bottom:4px }
+.dataset-source { background:var(--soft); border-radius:6px; margin-top:20px; padding:16px 22px; font-size:19px }
+.dataset-source h3 { font-size:23px; margin-top:5px }
+.dataset-source p { color:var(--muted); margin-top:5px; font-size:18px }
+.dataset-source div span { color:var(--muted) }
+.slide > h2 { margin-bottom:0 }
+.slide > h2 + * { margin-top:48px }
+.slide > h2 + .figure { height:420px }
+.dataset-source { margin-top:14px; padding:12px 22px }
+.evaluation .timeline-row { display:grid; grid-template-columns:94px minmax(0,1fr); margin-top:48px }
+.evaluation .timeline { margin:0 }
+.evaluation .timeline div { flex:0 0 83.333333%; min-width:0; font-size:16px }
+.evaluation .timeline div+div { flex:0 0 16.666667%; padding-left:10px; padding-right:4px; font-size:16px; white-space:nowrap }
+.evaluation .fold { grid-template-columns:94px minmax(0,1fr) }
+.evaluation .track span { flex:none }
+.evaluation .track b { flex:0 0 16.666667%; width:auto; font-size:15px; padding-left:8px; padding-right:0 }
+.validation-note { margin-top:48px; padding:25px 28px; background:var(--soft); border-radius:5px; font-size:20px; line-height:1.4 }
+.validation-note strong { color:var(--blue); font-size:22px }
+.validation-note p { margin-top:7px }
+.input-panels { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:48px }
+.input-panel { background:#edf5f7; border-top:5px solid var(--blue); border-radius:5px; padding:22px 25px; min-height:270px }
+.input-panel-b { border-color:var(--teal) }
+.input-panel h3 { font-size:25px; margin-top:8px }
+.input-intro { color:var(--muted); font-size:18px; margin:9px 0 15px }
+.input-row { display:grid; grid-template-columns:105px 1fr; gap:12px; padding:10px 0; border-top:1px solid #cbdde2; font-size:18px; line-height:1.25 }
+.input-row b { color:var(--blue) }
+.input-notes { display:grid; grid-template-columns:1.4fr 1fr; gap:24px; margin-top:22px; font-size:17px; line-height:1.35; color:var(--muted) }
+.input-notes b { display:block; color:var(--ink); margin-bottom:5px }
+.setting-compare { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:48px }
+.setting-card { border:1px solid #cbdde2; border-radius:6px; padding:24px; background:#fff }
+.setting-title { display:flex; gap:15px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line) }
+.setting-title > span { display:grid; place-items:center; flex:0 0 52px; height:52px; border-radius:50%; background:var(--blue); color:white; font-size:29px; font-weight:bold }
+.setting-card-b .setting-title > span { background:var(--teal) }
+.setting-title h3 { font-size:24px }.setting-title p { color:var(--muted); font-size:17px; margin-top:5px }
+.setting-card ul { list-style:none; margin:0; padding:0 }.setting-card li { padding:14px 0; border-bottom:1px solid var(--line) }.setting-card li:last-child { border:0 }
+.setting-card li b { display:block; font-size:21px }.setting-card li span { display:block; color:var(--muted); font-size:17px; margin-top:5px }
+.setting-card .extra { background:#e4f3ef; margin:0 -12px; padding:14px 12px; border-radius:4px }.extra b { color:var(--teal) }
+.setting-foot { margin-top:22px; background:var(--soft); border-radius:5px; padding:17px 22px; font-size:18px; line-height:1.35 }.setting-foot p + p { margin-top:8px }
+.input-matrix { margin-top:48px; border:1px solid var(--line); border-radius:6px; overflow:hidden }
+.matrix-heading,.matrix-item { display:grid; grid-template-columns: 2.4fr 1fr 1fr; align-items:center }
+.matrix-heading { background:var(--ink); color:white; font-size:20px; font-weight:bold }
+.matrix-heading div,.matrix-item > div { padding:15px 20px }
+.matrix-heading div:not(:first-child),.matrix-item > div:not(:first-child) { text-align:center }
+.matrix-item { border-top:1px solid var(--line); min-height:82px; font-size:20px }
+.matrix-item b,.matrix-item span { display:block }.matrix-item span { color:var(--muted); font-size:16px; margin-top:5px }
+.included { color:var(--blue); font-weight:bold }.excluded { color:var(--red); font-weight:bold }.added { color:var(--blue); font-weight:bold }
+.commercial-row { background:white }
+.comparison-note { margin-top:22px; background:var(--soft); padding:16px 20px; border-radius:5px; font-size:19px }
+.input-assumption { font-size:16px; color:var(--muted); margin-top:13px }
+.measure-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:48px }
+.measure-grid article { background:var(--soft); border-radius:5px; padding:19px 22px; min-height:178px }
+.measure-name { color:var(--blue); font-size:26px; font-weight:bold }
+.measure-name span { font-size:13px; margin-left:12px; text-transform:uppercase; letter-spacing:.6px }
+.measure-grid h3 { font-size:19px; margin:5px 0 8px }
+.measure-grid p { font-size:18px; line-height:1.28 }
+.measure-grid small { display:block; font-size:15px; color:var(--muted); margin-top:9px }
+.measure-grid { gap:14px; margin-top:35px }
+.measure-grid article { min-height:200px; padding:15px 20px }
+.measure-grid h3 { margin:3px 0 5px }
+.measure-grid p { font-size:16px }
+.measure-grid small { margin-top:5px; font-size:14px }
+.formula { display:flex; align-items:center; gap:7px; font-family:Georgia,serif; font-size:23px; margin:4px 0 7px; min-height:39px }
+.fraction { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; font-size:16px; line-height:1.05 }
+.fraction > span:first-child { border-bottom:1px solid currentColor; padding:0 4px 2px }
+.fraction > span:last-child { padding-top:2px }
+.radicand { border-top:1px solid currentColor; display:inline-flex; align-items:center; padding:3px 0 0 3px; gap:5px }
+.formula-legend { font-size:15px; color:var(--muted); margin-top:12px }
+.measure-grid article { background:white; border:1px solid var(--line); border-top:4px solid #79b9ca; min-height:210px; padding:15px 20px }
+.measure-grid article:first-child { border-top-color:var(--blue) }
+.measure-grid math { font-size:26px; min-height:55px; margin:4px 0; color:var(--ink) }
+.measure-grid h3 { font-size:17px; color:var(--muted); font-weight:normal }
+.measure-grid p { font-size:17px }
+.measure-grid small { font-size:14px }
+.measure-table { margin-top:48px; border:1px solid var(--line); border-radius:5px; overflow:hidden }
+.measure-head,.measure-row { display:grid; grid-template-columns: 1.05fr 1.35fr 1.35fr; align-items:center; gap:15px }
+.measure-head { background:var(--ink); color:#fff; font-size:15px; font-weight:bold; padding:11px 20px }
+.measure-row { min-height:91px; padding:9px 20px; border-top:1px solid var(--line) }
+.measure-row:nth-child(even) { background:#f4f9fa }
+.measure-row > div:first-child b { display:block; font-size:23px; color:var(--blue) }
+.measure-row > div:first-child span,.measure-reading span { display:block; font-size:14px; color:var(--muted); margin-top:4px }
+.measure-equation math { font-size:22px; margin:0 }
+.measure-reading b { font-size:16px }
+.formula-legend { margin-top:12px; font-size:14px }
+.formula-legend { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:22px; font-size:15px; color:var(--muted) }
+.formula-legend span { display:flex; align-items:center; gap:7px; white-space:nowrap }
+.formula-legend math { font-size:22px; color:var(--ink) }
+.metric-legend { display:flex; gap:25px; margin-top:39px; color:var(--muted); font-size:16px }
+.metric-legend span { display:flex; align-items:center; gap:7px }.swatch { display:inline-block; width:15px; height:15px; border-radius:2px }
+.swatch.a,.metric-bar.a { background:#688ca4 }.swatch.b,.metric-bar.b { background:#007b75 }.swatch.naive,.metric-bar.naive { background:#415564 }
+.metric-charts { display:grid; grid-template-columns:1fr 1fr; gap:42px; margin-top:22px }.metric-chart h3 { font-size:24px }.metric-axis { font-size:15px; color:var(--muted); margin:5px 0 15px }
+.metric-bar-row { display:grid; grid-template-columns:105px 1fr 58px; gap:9px; align-items:center; height:40px; font-size:16px }
+.metric-bar-row b { text-align:right; font-size:16px }.bar-area { height:21px; background:#edf2f4 }.metric-bar { height:100%; border-radius:2px }
+.result-caption { margin-top:22px; background:var(--soft); border-radius:5px; padding:14px 19px; font-size:18px; font-weight:bold }
+.result-footnote { margin-top:10px; font-size:14px; color:var(--muted) }
+.comparison-chart { margin-top:48px; border:1px solid var(--line); border-radius:5px; overflow:hidden }
+.comparison-head,.comparison-row { display:grid; grid-template-columns:150px 1fr 1fr; gap:20px; align-items:center; padding:0 20px }
+.comparison-head { height:47px; background:var(--ink); color:white; font-weight:bold; font-size:18px }.comparison-head small { font-size:14px; font-weight:normal; color:#d5e7eb; margin-left:7px }
+.comparison-row { height:43px; border-top:1px solid #e4ecef; font-size:17px }.comparison-row:nth-child(even) { background:#f6fafb }
+.model-name { font-weight:bold }.compare-cell { display:flex; align-items:center; gap:9px; min-width:0 }.compare-bar { height:20px; flex:none; border-radius:2px }.compare-cell b { font-size:16px; white-space:nowrap }
+.compare-bar.a { background:#688ca4 }.compare-bar.b { background:#007b75 }.compare-bar.naive { background:#415564 }
+.results-bottom { display:flex; justify-content:space-between; align-items:center; margin-top:20px }.results-bottom .metric-legend { margin:0 }.results-bottom p { font-size:17px; font-weight:bold; color:var(--ink) }
+.separate-charts { display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:48px }
+.separate-chart { border:1px solid var(--line); border-radius:6px; padding:20px; min-width:0 }
+.chart-title { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:13px }.chart-title h3 { font-size:22px }.chart-title span { font-size:14px; color:var(--muted) }
+.chart-row { display:grid; grid-template-columns:105px minmax(0,1fr) 62px; align-items:center; gap:10px; height:41px; font-size:16px }
+.chart-row b { text-align:right; font-size:16px; white-space:nowrap }.chart-track { height:20px; border-left:1px solid #879ba6 }.chart-bar { height:100%; border-radius:0 2px 2px 0 }
+.chart-bar.a { background:#688ca4 }.chart-bar.b { background:#007b75 }.chart-bar.naive { background:#415564 }
+.overall-results .separate-charts { gap:50px; margin-top:42px }
+.overall-results .separate-chart { border:0; border-top:4px solid #d6e5e9; border-radius:0; padding:18px 0 0 }
+.overall-results .chart-title { margin-bottom:16px; padding-bottom:14px }
+.overall-results .chart-title h3 { font-size:26px }
+.overall-results .chart-title span { display:block; margin-top:6px; font-size:16px }
+.overall-results .chart-row { height:43px; grid-template-columns:110px minmax(0,1fr) 65px }
+.overall-results .results-bottom { margin-top:27px }
+.overall-results .separate-charts { gap:0 }
+.overall-results .separate-chart { border:0; padding:0 28px 0 0 }
+.overall-results .separate-chart + .separate-chart { border-left:0; padding:0 0 0 28px }
+.overall-results .chart-title { border-bottom:1px solid var(--line); padding:0 0 14px; margin-bottom:18px }
+.overall-results .chart-title h3 { font-size:24px }
+.overall-results .chart-title small { font-size:15px; color:var(--muted); font-weight:normal; margin-left:8px }
+.overall-results .chart-title h3 { font-size:22px }
+.overall-results .chart-title span { display:block; font-size:15px; color:var(--muted); margin-top:5px }
+.overall-results .results-bottom { justify-content:center }
+.category-unit { margin-top:28px; color:var(--muted); font-size:17px }
+.category-charts { display:grid; grid-template-columns:1fr 1fr; gap:20px 46px; margin-top:16px }
+.cat-chart h3 { font-size:20px; margin-bottom:7px; border-bottom:1px solid var(--line); padding-bottom:6px }
+.cat-chart-row { display:grid; grid-template-columns:100px minmax(0,1fr) 52px; gap:8px; align-items:center; height:23px; font-size:14px }
+.cat-chart-row b { text-align:right; font-size:14px }.cat-track { height:13px; border-left:1px solid #879ba6 }
+.category-legend { justify-content:center; margin-top:18px }
+.category-results .category-charts { gap:50px; margin-top:30px }
+.category-results .cat-chart h3 { font-size:24px; padding-bottom:12px; margin-bottom:12px }
+.category-results .cat-chart-row { height:39px; grid-template-columns:110px minmax(0,1fr) 60px; font-size:17px }
+.category-results .cat-chart-row b { font-size:17px }
+.category-results .cat-track { height:21px }
+.category-results .category-legend { margin-top:28px }
+.category-results .category-charts { gap:16px 46px; margin-top:38px }
+.category-results .cat-chart h3 { font-size:20px; padding-bottom:6px; margin-bottom:6px }
+.category-results .cat-chart-row { height:24px; grid-template-columns:100px minmax(0,1fr) 55px; font-size:14px }
+.category-results .cat-chart-row b { font-size:14px }
+.category-results .cat-track { height:14px }
+.category-results .category-legend { margin-top:26px }
+.impact-explainer { display:flex; gap:18px; align-items:baseline; margin-top:42px; font-size:19px }.impact-explainer span { color:var(--muted); font-size:16px }
+.impact-direction { display:flex; justify-content:space-between; margin:15px 50px 0 165px; font-size:15px; color:var(--muted) }
+.impact-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px 46px; margin-top:12px }
+.impact-group h3 { font-size:20px; border-bottom:1px solid var(--line); padding-bottom:7px; margin-bottom:8px }
+.impact-row { display:grid; grid-template-columns:100px 1fr; align-items:center; gap:8px; height:36px; font-size:16px }
+.impact-track { height:26px; position:relative; background:linear-gradient(to right,#fbf2f3 0%,#fbf2f3 50%,#edf6f5 50%,#edf6f5 100%); border-radius:2px }
+.impact-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:#667b86 }
+.impact-bar { position:absolute; height:16px; top:5px }.impact-bar.negative { background:#a64b51 }.impact-bar.positive { background:#007b75 }
+.impact-value { position:absolute; top:4px; white-space:nowrap; font-size:14px; font-weight:bold }.neg-value { color:#a64b51 }.pos-value { color:#007b75 }
+.impact-note { margin-top:24px; color:var(--muted); font-size:16px }
+.category-results .cat-chart-row { grid-template-columns:100px minmax(0,1fr) 65px }
+.impact-slide .impact-grid { margin-top:48px; gap:30px 46px }
+.impact-key { display:grid; grid-template-columns:1fr 1fr; margin:0 0 7px 108px; font-size:13px; font-weight:bold }
+.impact-key span:first-child { color:#a64b51; text-align:center }
+.impact-key span:last-child { color:#007b75; text-align:center }
+.impact-legend { display:flex; justify-content:center; gap:35px; margin-top:35px; font-size:17px; color:var(--ink) }
+.impact-legend span { display:flex; align-items:center; gap:8px }
+.impact-swatch { display:inline-block; width:15px; height:15px; border-radius:2px }
+.impact-swatch.red { background:#a64b51 }.impact-swatch.green { background:#007b75 }
+.conclusion-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:48px }
+.conclusion-cards article { background:var(--soft); border-radius:6px; border-top:4px solid var(--teal); padding:25px; min-height:270px }
+.conclusion-number { color:var(--teal); font-weight:bold; font-size:53px; line-height:1 }
+.conclusion-cards h3 { font-size:23px; margin:18px 0 12px }
+.conclusion-cards p { font-size:20px; line-height:1.35; color:var(--muted) }
+.limits-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:48px }
+.limits-grid article { background:#f0f6f7; border-left:4px solid var(--blue); padding:22px 25px; min-height:165px }
+.limits-grid h3 { color:var(--blue); font-size:23px; margin-bottom:11px }
+.limits-grid p { font-size:20px; line-height:1.35 }
+.finding-list { display:grid; gap:15px; margin-top:48px }
+.finding-list article { display:grid; grid-template-columns:58px 1fr; gap:18px; align-items:start; padding:19px 24px; background:var(--soft); border-radius:5px }
+.finding-list article > span { color:var(--teal); font-weight:bold; font-size:27px }
+.finding-list h3 { font-size:23px; margin:0 0 7px }
+.finding-list p { font-size:19px; line-height:1.3; color:var(--muted) }
+.runtime-head { margin-top:48px; color:var(--muted); font-size:18px }
+.runtime-chart { margin-top:22px; padding-right:55px }
+.runtime-row { display:grid; grid-template-columns:140px 1fr; gap:20px; align-items:center; height:75px }
+.runtime-row b { font-size:20px }.runtime-row small { display:block; font-size:14px; color:var(--muted); margin-top:4px }
+.runtime-track { position:relative; height:55px; background:repeating-linear-gradient(to right,#dce7eb 0,#dce7eb 1px,transparent 1px,transparent 20%) }
+.runtime-point { position:absolute; top:19px; width:12px; height:12px; border-radius:50%; transform:translateX(-50%) }.runtime-point.validation,.runtime-dot.validation { background:#6153c9 }.runtime-point.test,.runtime-dot.test { background:#007b75 }
+.runtime-value { position:absolute; top:36px; transform:translateX(-50%); font-size:13px; white-space:nowrap; font-weight:bold }.runtime-value.validation { top:0; color:#6153c9 }.runtime-value.test { color:#007b75 }
+.runtime-axis { display:flex; justify-content:space-between; margin-left:160px; color:var(--muted); font-size:14px; border-top:1px solid #aebfc6; padding-top:7px }
+.runtime-legend { display:flex; justify-content:center; gap:32px; margin-top:36px; font-size:17px }.runtime-legend span { display:flex; align-items:center; gap:8px }.runtime-dot { width:13px; height:13px; border-radius:50%; display:inline-block }
+.runtime-note { margin-top:20px; color:var(--muted); font-size:16px }
+.runtime-link { position:absolute; top:24px; height:2px; background:#aebcc4 }
+.runtime-point { z-index:1 }
+.runtime-point.validation { border-radius:0; transform:translateX(-50%) rotate(45deg) }
+.runtime-dot.validation { border-radius:0; transform:rotate(45deg) }
+.runtime .runtime-chart { margin-top:48px }
+.runtime-axis-label { text-align:center; font-size:15px; color:var(--muted); margin:12px 0 0 160px }
+.conclusion-summary { display:grid; gap:0; margin-top:48px; border-top:1px solid var(--line) }
+.conclusion-summary article { display:grid; grid-template-columns:220px 1fr; gap:30px; padding:24px 0; border-bottom:1px solid var(--line) }
+.summary-label { color:var(--blue); font-size:17px; font-weight:bold; text-transform:uppercase; letter-spacing:.6px; padding-top:4px }
+.conclusion-summary h3 { font-size:24px; margin:0 0 7px }
+.conclusion-summary p { color:var(--muted); font-size:20px; line-height:1.3 }
+.conclusion-summary p b { color:var(--teal) }
+.evaluation .track span, .evaluation .track b { font-size:15px; font-weight:600; padding:9px 8px; line-height:1.2 }
+.bento-grid { display:grid; grid-template-columns:1.05fr .95fr; grid-template-rows:175px 175px; gap:15px; margin-top:48px }
+.bento-grid article { border-radius:8px; padding:19px 23px; overflow:hidden }
+.bento-stores { background:var(--ink); color:#fff }
+.bento-stores h3 { font-size:21px; margin-bottom:9px }.bento-stores h3 strong { font-size:34px; color:#a0e3e7 }
+.bento-stores .state-list li { margin-top:4px; font-size:14px; grid-template-columns:70px 1fr 25px }.bento-stores .state-bar { height:7px }
+.bento-period { background:#e5f4f1 }.bento-period > strong { color:var(--teal); font-size:42px; line-height:1 }.bento-period h3 { display:inline; font-size:21px; margin-left:8px }.bento-period p { margin:20px 0 16px; color:var(--muted); font-size:16px }.bento-period .period-line { background:var(--teal) }.bento-period .period-dates { color:var(--muted); font-size:15px }
+.bento-source { background:var(--soft) }.bento-source h3,.bento-categories h3 { font-size:21px; margin-bottom:10px }.bento-source p { font-size:17px; line-height:1.35; color:var(--muted) }.bento-source b { color:var(--ink) }
+.bento-categories { background:#f2f6f7 }.bento-categories ul { display:grid; grid-template-columns:1fr 1fr; gap:10px; list-style:none; margin:0; padding:0 }.bento-categories li { background:white; border-radius:4px; padding:8px; font-size:15px; font-weight:bold }.bento-categories li span { margin-right:8px; font-size:20px }
+.bento-source { grid-column:1; grid-row:1 }
+.bento-categories { grid-column:2; grid-row:1 }
+.bento-stores { grid-column:1; grid-row:2 }
+.bento-period { grid-column:2; grid-row:2 }
+.cover { padding-top:48px }
+.cover-top { display:flex; justify-content:space-between; color:#c6dce4; font-size:15px; font-weight:bold; letter-spacing:1.2px; padding-bottom:18px; border-bottom:1px solid #536a79 }
+.cover-top span { color:#91cfda }
+.cover-body { display:grid; grid-template-columns:1.15fr .85fr; gap:55px; margin-top:75px }
+.cover-label { color:#8dd3e4; font-size:15px; text-transform:uppercase; font-weight:bold; letter-spacing:1.5px; margin-bottom:18px }
+.cover-title h1 { font-size:61px; line-height:1.04; letter-spacing:-1.7px }
+.cover-title > p { font-size:21px; color:#c4dbe3; margin-top:20px }
+.cover-research { border-left:1px solid #557080; padding-left:34px }
+.cover-research p { font-size:22px; line-height:1.35; color:#f0f7f8; margin-bottom:22px }
+.cover-authors { position:absolute; left:72px; bottom:100px; display:flex; align-items:baseline; gap:24px; font-size:18px; color:#e4f0f3 }
+.cover-authors span { color:#a5c4cf; font-size:15px }
+</style>
+</head>
+<body>
+<section class="slide cover">
+<div class="cover-top">POLITECNICO DI MILANO <span>WEB &amp; DATA SCIENCE 2026/27</span></div>
+<div class="cover-body">
+  <div class="cover-title"><div class="cover-label">Forecasting study</div><h1>Weekly retail<br>sales forecasting</h1><p>Category sales across multiple stores</p></div>
+  <div class="cover-research"><div class="cover-label">Research questions</div><p>Which method most accurately forecasts weekly category sales in each store?</p><p>Does knowing future prices and promotions improve forecast accuracy?</p></div>
+</div>
+<div class="cover-authors"><span>Presented by</span><strong>Stefan Calugaru</strong><strong>Gabriele Pedesini</strong></div>
+<div class="footer"><span>Web &amp; Data Science</span><span>01 / 12</span></div>
+</section>
+<section class="slide dataset">
+<div class="kicker">Dataset</div>
+<h2>Weekly retail sales in the United States</h2>
+
+<div class="bento-grid">
+  <article class="bento-stores"><h3><strong>77</strong> stores across four states</h3>
+    <ul class="state-list"><li><span>Texas</span><div class="state-bar" style="width:100%"></div><strong>41</strong></li><li><span>Ohio</span><div class="state-bar" style="width:75.61%"></div><strong>31</strong></li><li><span>Kentucky</span><div class="state-bar" style="width:9.76%"></div><strong>4</strong></li><li><span>Indiana</span><div class="state-bar" style="width:2.44%"></div><strong>1</strong></li></ul>
+  </article>
+  <article class="bento-period"><strong>156</strong><h3>consecutive weeks</h3><p>January 2009 to January 2012</p><div class="period-line"></div><div class="period-dates"><span>2009</span><span>2012</span></div></article>
+  <article class="bento-source"><h3>Chosen dataset</h3><p><b>Breakfast at the Frat</b> by dunnhumby contains weekly product-level sales, prices and promotional information across stores.</p></article>
+  <article class="bento-categories"><h3>4 product categories</h3><ul><li><span>🥨</span>Bag Snacks</li><li><span>🥣</span>Cold Cereal</li><li><span>🍕</span>Frozen Pizza</li><li><span>🪥</span>Oral Hygiene Products</li></ul></article>
+</div>
+<div class="footer"><span>Data and preparation</span><span>02 / 12</span></div>
+</section>
+<section class="slide"><div class="kicker">Methods</div><h2>Four ways to forecast next week</h2><div class="methods">
+  <article class="method">
+    <div class="label">Baseline</div>
+    <h3>Naive</h3>
+    <p><strong>How it works</strong> Copies the most recent weekly sales value.</p>
+    <p><strong>In our study</strong> We use it as the benchmark for each category and store.</p>
+  </article>
+  <article class="method">
+    <div class="label">Statistical model</div>
+    <h3>SARIMAX</h3>
+    <p><strong>How it works</strong> Uses past sales, past forecast errors and calendar inputs.</p>
+    <p><strong>In our study</strong> We fit one model per category and store, with terms for annual seasonality.</p>
+  </article>
+  <article class="method">
+    <div class="label">Machine learning</div>
+    <h3>XGBoost</h3>
+    <p><strong>How it works</strong> Builds decision trees that successively correct prediction errors.</p>
+    <p><strong>In our study</strong> We train one model per category across stores, using recent sales and store IDs.</p>
+  </article>
+  <article class="method">
+    <div class="label">Time-series foundation model</div>
+    <h3>Timestral</h3>
+    <p><strong>How it works</strong> Predicts a range of possible sales from the recent history.</p>
+    <p><strong>In our study</strong> We forecast each series without retraining and use the predictive median.</p>
+  </article>
+</div>
+<div class="footer"><span>Weekly retail sales forecasting</span><span>03 / 12</span></div></section>
+<section class="slide evaluation"><div class="kicker">Evaluation</div><h2>Training, validation and evaluation</h2><div class="timeline-row"><span></span><div class="timeline"><div>Weeks 1–130<small>Training, validation and final fitting</small></div><div>Weeks 131–156<small>Test period</small></div></div></div><div class="folds"><div class="fold"><strong>Fold 1</strong><div class="track"><span style="width:33.33333333333333%">History 1–52</span><b>Validate 53–78</b></div></div><div class="fold"><strong>Fold 2</strong><div class="track"><span style="width:50.0%">History 1–78</span><b>Validate 79–104</b></div></div><div class="fold"><strong>Fold 3</strong><div class="track"><span style="width:66.66666666666666%">History 1–104</span><b>Validate 105–130</b></div></div></div><div class="validation-note">
+  <strong>How configurations are selected</strong>
+  <p>SARIMAX, XGBoost and Timestral compare candidate configurations using validation MAE across the three folds. The configurations with lower validation error are selected.</p>
+  <p>Naive has no configuration to select.</p>
+</div><div class="footer"><span>Weekly retail sales forecasting</span><span>04 / 12</span></div></section>
+<section class="slide inputs"><div class="kicker">Inputs</div><h2>Which information is available to the models?</h2>
+<div class="input-matrix">
+  <div class="matrix-heading"><div>Information given to the model</div><div>Setting A</div><div>Setting B</div></div>
+  <div class="matrix-item"><div><b>Past sales</b><span>Sales observed before the week to predict</span></div><div class="included">Included</div><div class="included">Included</div></div>
+  <div class="matrix-item"><div><b>Calendar</b><span>The month and week being predicted</span></div><div class="included">Included</div><div class="included">Included</div></div>
+  <div class="matrix-item commercial-row"><div><b>Prices and promotions</b><span>Information for the week being predicted</span></div><div class="excluded">Not included</div><div class="added">Included</div></div>
+</div>
+<div class="comparison-note"><b>Why compare A and B?</b> To see whether knowing prices and promotions for the forecast week improves accuracy.</div>
+
+<div class="footer"><span>Weekly retail sales forecasting</span><span>05 / 12</span></div></section>
+<section class="slide measures"><div class="kicker">Evaluation measures</div><h2>How do we measure forecast error?</h2><div class="measure-table"><div class="measure-head"><span>Measure</span><span>Formula</span><span>Interpretation</span></div><div class="measure-row"><div><b>MAE</b><span>Mean absolute error</span></div><div class="measure-equation"><math display="block"><mrow><mi>MAE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><msub><mover><mi>y</mi><mo>ˆ</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>|</mo></mrow></math></div><div class="measure-reading"><b>Average distance between forecast and actual sales</b><span>Lower is better</span></div></div><div class="measure-row"><div><b>WAPE</b><span>Weighted absolute percentage error</span></div><div class="measure-equation"><math display="block"><mrow><mi>WAPE</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><msub><mover><mi>y</mi><mo>ˆ</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>|</mo></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>y</mi><mi>i</mi></msub></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo></mrow></math></div><div class="measure-reading"><b>Total absolute error as a percentage of actual sales</b><span>Lower is better</span></div></div><div class="measure-row"><div><b>RMSE</b><span>Root mean squared error</span></div><div class="measure-equation"><math display="block"><mrow><mi>RMSE</mi><mo>=</mo><msqrt><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mover><mi>y</mi><mo>ˆ</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></div><div class="measure-reading"><b>Measures error in units, emphasizing large misses</b><span>Lower is better</span></div></div><div class="measure-row"><div><b>Bias</b><span>Average signed error</span></div><div class="measure-equation"><math display="block"><mrow><mi>Bias</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><msub><mover><mi>y</mi><mo>ˆ</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow></math></div><div class="measure-reading"><b>Shows average overprediction or underprediction</b><span>Closer to zero means less average bias</span></div></div></div><div class="formula-legend">
+<span><math><msub><mover><mi>y</mi><mo>ˆ</mo></mover><mi>i</mi></msub></math> predicted sales</span>
+<span><math><msub><mi>y</mi><mi>i</mi></msub></math> actual sales</span>
+<span><math><mi>i</mi></math> observation</span>
+<span><math><mi>n</mi></math> number of observations</span>
+<span><math><mo>∑</mo></math> sum over observations</span>
+</div><div class="footer"><span>Weekly retail sales forecasting</span><span>06 / 12</span></div></section>
+<section class="slide overall-results"><div class="kicker">Overall results</div><h2>Overall forecast accuracy</h2><div class="separate-charts"><div class="separate-chart"><div class="chart-title"><h3>MAE across all observations</h3><span>Average absolute error (units sold)</span></div><div class="chart-row"><span>Timestral B</span><div class="chart-track"><div class="chart-bar b" style="width:73.800%"></div></div><b>33.21</b></div><div class="chart-row"><span>XGBoost B</span><div class="chart-track"><div class="chart-bar b" style="width:76.067%"></div></div><b>34.23</b></div><div class="chart-row"><span>XGBoost A</span><div class="chart-track"><div class="chart-bar a" style="width:80.178%"></div></div><b>36.08</b></div><div class="chart-row"><span>Timestral A</span><div class="chart-track"><div class="chart-bar a" style="width:83.911%"></div></div><b>37.76</b></div><div class="chart-row"><span>SARIMAX B</span><div class="chart-track"><div class="chart-bar b" style="width:84.467%"></div></div><b>38.01</b></div><div class="chart-row"><span>Naive</span><div class="chart-track"><div class="chart-bar naive" style="width:90.956%"></div></div><b>40.93</b></div><div class="chart-row"><span>SARIMAX A</span><div class="chart-track"><div class="chart-bar a" style="width:96.933%"></div></div><b>43.62</b></div></div><div class="separate-chart"><div class="chart-title"><h3>WAPE averaged across categories</h3><span>Mean of category WAPEs (%)</span></div><div class="chart-row"><span>Timestral B</span><div class="chart-track"><div class="chart-bar b" style="width:74.739%"></div></div><b>17.19%</b></div><div class="chart-row"><span>XGBoost B</span><div class="chart-track"><div class="chart-bar b" style="width:76.043%"></div></div><b>17.49%</b></div><div class="chart-row"><span>SARIMAX B</span><div class="chart-track"><div class="chart-bar b" style="width:80.261%"></div></div><b>18.46%</b></div><div class="chart-row"><span>Timestral A</span><div class="chart-track"><div class="chart-bar a" style="width:85.130%"></div></div><b>19.58%</b></div><div class="chart-row"><span>XGBoost A</span><div class="chart-track"><div class="chart-bar a" style="width:86.000%"></div></div><b>19.78%</b></div><div class="chart-row"><span>SARIMAX A</span><div class="chart-track"><div class="chart-bar a" style="width:93.304%"></div></div><b>21.46%</b></div><div class="chart-row"><span>Naive</span><div class="chart-track"><div class="chart-bar naive" style="width:96.130%"></div></div><b>22.11%</b></div></div></div><div class="results-bottom"><div class="metric-legend"><span><i class="swatch a"></i>Setting A</span><span><i class="swatch b"></i>Setting B</span><span><i class="swatch naive"></i>Naive</span></div></div><div class="footer"><span>Weekly retail sales forecasting</span><span>07 / 12</span></div></section>
+<section class="slide category-results"><div class="kicker">Results by category</div><h2>Mean absolute error by category</h2><div class="category-charts"><article class="cat-chart"><h3>Bag Snacks</h3><div class="cat-chart-row"><span>XGBoost B</span><div class="cat-track"><div class="chart-bar b" style="width:17.375%"></div></div><b>20.85</b></div><div class="cat-chart-row"><span>XGBoost A</span><div class="cat-track"><div class="chart-bar a" style="width:17.908%"></div></div><b>21.49</b></div><div class="cat-chart-row"><span>Timestral A</span><div class="cat-track"><div class="chart-bar a" style="width:18.225%"></div></div><b>21.87</b></div><div class="cat-chart-row"><span>Timestral B</span><div class="cat-track"><div class="chart-bar b" style="width:18.650%"></div></div><b>22.38</b></div><div class="cat-chart-row"><span>SARIMAX A</span><div class="cat-track"><div class="chart-bar a" style="width:19.633%"></div></div><b>23.56</b></div><div class="cat-chart-row"><span>SARIMAX B</span><div class="cat-track"><div class="chart-bar b" style="width:21.367%"></div></div><b>25.64</b></div><div class="cat-chart-row"><span>Naive</span><div class="cat-track"><div class="chart-bar naive" style="width:21.442%"></div></div><b>25.73</b></div></article><article class="cat-chart"><h3>Cold Cereal</h3><div class="cat-chart-row"><span>Timestral B</span><div class="cat-track"><div class="chart-bar b" style="width:66.242%"></div></div><b>79.49</b></div><div class="cat-chart-row"><span>XGBoost A</span><div class="cat-track"><div class="chart-bar a" style="width:67.475%"></div></div><b>80.97</b></div><div class="cat-chart-row"><span>XGBoost B</span><div class="cat-track"><div class="chart-bar b" style="width:69.517%"></div></div><b>83.42</b></div><div class="cat-chart-row"><span>Timestral A</span><div class="cat-track"><div class="chart-bar a" style="width:75.700%"></div></div><b>90.84</b></div><div class="cat-chart-row"><span>Naive</span><div class="cat-track"><div class="chart-bar naive" style="width:78.958%"></div></div><b>94.75</b></div><div class="cat-chart-row"><span>SARIMAX B</span><div class="cat-track"><div class="chart-bar b" style="width:79.967%"></div></div><b>95.96</b></div><div class="cat-chart-row"><span>SARIMAX A</span><div class="cat-track"><div class="chart-bar a" style="width:92.358%"></div></div><b>110.83</b></div></article><article class="cat-chart"><h3>Frozen Pizza</h3><div class="cat-chart-row"><span>SARIMAX B</span><div class="cat-track"><div class="chart-bar b" style="width:17.458%"></div></div><b>20.95</b></div><div class="cat-chart-row"><span>Timestral B</span><div class="cat-track"><div class="chart-bar b" style="width:18.017%"></div></div><b>21.62</b></div><div class="cat-chart-row"><span>XGBoost B</span><div class="cat-track"><div class="chart-bar b" style="width:19.733%"></div></div><b>23.68</b></div><div class="cat-chart-row"><span>Timestral A</span><div class="cat-track"><div class="chart-bar a" style="width:23.708%"></div></div><b>28.45</b></div><div class="cat-chart-row"><span>SARIMAX A</span><div class="cat-track"><div class="chart-bar a" style="width:24.842%"></div></div><b>29.81</b></div><div class="cat-chart-row"><span>Naive</span><div class="cat-track"><div class="chart-bar naive" style="width:25.917%"></div></div><b>31.10</b></div><div class="cat-chart-row"><span>XGBoost A</span><div class="cat-track"><div class="chart-bar a" style="width:26.592%"></div></div><b>31.91</b></div></article><article class="cat-chart"><h3>Oral Hygiene Products</h3><div class="cat-chart-row"><span>XGBoost B</span><div class="cat-track"><div class="chart-bar b" style="width:7.133%"></div></div><b>8.56</b></div><div class="cat-chart-row"><span>Timestral B</span><div class="cat-track"><div class="chart-bar b" style="width:7.442%"></div></div><b>8.93</b></div><div class="cat-chart-row"><span>SARIMAX B</span><div class="cat-track"><div class="chart-bar b" style="width:7.492%"></div></div><b>8.99</b></div><div class="cat-chart-row"><span>Timestral A</span><div class="cat-track"><div class="chart-bar a" style="width:7.850%"></div></div><b>9.42</b></div><div class="cat-chart-row"><span>XGBoost A</span><div class="cat-track"><div class="chart-bar a" style="width:7.942%"></div></div><b>9.53</b></div><div class="cat-chart-row"><span>SARIMAX A</span><div class="cat-track"><div class="chart-bar a" style="width:8.117%"></div></div><b>9.74</b></div><div class="cat-chart-row"><span>Naive</span><div class="cat-track"><div class="chart-bar naive" style="width:9.725%"></div></div><b>11.67</b></div></article></div><div class="metric-legend category-legend"><span><i class="swatch a"></i>Setting A</span><span><i class="swatch b"></i>Setting B</span><span><i class="swatch naive"></i>Naive</span></div><div class="footer"><span>Weekly retail sales forecasting</span><span>08 / 12</span></div></section>
+
+<section class="slide impact-slide"><div class="kicker">Impact of prices and promotions</div><h2>Does knowing prices and promotions improve forecasts?</h2><div class="impact-grid"><div class="impact-group"><h3>Bag Snacks</h3><div class="impact-row"><span>SARIMAX</span><div class="impact-track"><div class="impact-bar negative" style="width:6.500%;right:50%"></div><span class="impact-value neg-value" style="right:calc(50% + 6.500% + 6px)">-2.08</span></div></div><div class="impact-row"><span>XGBoost</span><div class="impact-track"><div class="impact-bar positive" style="width:2.000%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 2.000% + 6px)">+0.64</span></div></div><div class="impact-row"><span>Timestral</span><div class="impact-track"><div class="impact-bar negative" style="width:1.594%;right:50%"></div><span class="impact-value neg-value" style="right:calc(50% + 1.594% + 6px)">-0.51</span></div></div></div><div class="impact-group"><h3>Cold Cereal</h3><div class="impact-row"><span>SARIMAX</span><div class="impact-track"><div class="impact-bar positive" style="width:46.469%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 46.469% + 6px)">+14.87</span></div></div><div class="impact-row"><span>XGBoost</span><div class="impact-track"><div class="impact-bar negative" style="width:7.656%;right:50%"></div><span class="impact-value neg-value" style="right:calc(50% + 7.656% + 6px)">-2.45</span></div></div><div class="impact-row"><span>Timestral</span><div class="impact-track"><div class="impact-bar positive" style="width:35.469%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 35.469% + 6px)">+11.35</span></div></div></div><div class="impact-group"><h3>Frozen Pizza</h3><div class="impact-row"><span>SARIMAX</span><div class="impact-track"><div class="impact-bar positive" style="width:27.688%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 27.688% + 6px)">+8.86</span></div></div><div class="impact-row"><span>XGBoost</span><div class="impact-track"><div class="impact-bar positive" style="width:25.750%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 25.750% + 6px)">+8.24</span></div></div><div class="impact-row"><span>Timestral</span><div class="impact-track"><div class="impact-bar positive" style="width:21.344%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 21.344% + 6px)">+6.83</span></div></div></div><div class="impact-group"><h3>Oral Hygiene Products</h3><div class="impact-row"><span>SARIMAX</span><div class="impact-track"><div class="impact-bar positive" style="width:2.344%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 2.344% + 6px)">+0.75</span></div></div><div class="impact-row"><span>XGBoost</span><div class="impact-track"><div class="impact-bar positive" style="width:3.031%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 3.031% + 6px)">+0.97</span></div></div><div class="impact-row"><span>Timestral</span><div class="impact-track"><div class="impact-bar positive" style="width:1.500%;left:50%"></div><span class="impact-value pos-value" style="left:calc(50% + 1.500% + 6px)">+0.48</span></div></div></div></div><div class="impact-legend"><span><i class="impact-swatch red"></i>Higher MAE with setting B</span><span><i class="impact-swatch green"></i>Lower MAE with setting B</span></div><div class="footer"><span>Weekly retail sales forecasting</span><span>09 / 12</span></div></section>
+<section class="slide runtime"><div class="kicker">Computational cost</div><h2>Validation and test execution times</h2><div class="runtime-chart"><div class="runtime-row"><div><b>Naive</b><small>CPU</small></div><div class="runtime-track"><span class="runtime-point test" style="left:9.5424%"></span><span class="runtime-value test" style="left:9.5424%">0.30</span></div></div><div class="runtime-row"><div><b>SARIMAX</b><small>CPU</small></div><div class="runtime-track"><span class="runtime-point test" style="left:56.5306%"></span><span class="runtime-value test" style="left:56.5306%">67.07</span><span class="runtime-link" style="left:56.5306%;width:26.7159%"></span><span class="runtime-point validation" style="left:83.2465%"></span><span class="runtime-value validation" style="left:83.2465%">1,453.20</span></div></div><div class="runtime-row"><div><b>XGBoost</b><small>CPU</small></div><div class="runtime-track"><span class="runtime-point test" style="left:35.1175%"></span><span class="runtime-value test" style="left:35.1175%">5.70</span><span class="runtime-link" style="left:35.1175%;width:36.7371%"></span><span class="runtime-point validation" style="left:71.8546%"></span><span class="runtime-value validation" style="left:71.8546%">391.50</span></div></div><div class="runtime-row"><div><b>Timestral</b><small>CUDA</small></div><div class="runtime-track"><span class="runtime-point test" style="left:68.6276%"></span><span class="runtime-value test" style="left:68.6276%">270.01</span><span class="runtime-link" style="left:68.6276%;width:17.3585%"></span><span class="runtime-point validation" style="left:85.9860%"></span><span class="runtime-value validation" style="left:85.9860%">1,992.06</span></div></div><div class="runtime-axis"><span>0.1</span><span>1</span><span>10</span><span>100</span><span>1,000</span><span>10,000</span></div><div class="runtime-axis-label">Execution time (seconds, logarithmic scale)</div></div><div class="runtime-legend"><span><i class="runtime-dot validation"></i>Validation</span><span><i class="runtime-dot test"></i>Test</span></div><div class="footer"><span>Weekly retail sales forecasting</span><span>10 / 12</span></div></section><section class="slide closing"><div class="kicker">Conclusions</div><h2>What did we learn?</h2>
+<div class="conclusion-summary">
+<article><div class="summary-label">Overall accuracy</div><div><h3>Timestral B leads the comparison</h3><p>It achieves a pooled MAE of <b>33.21 units</b> and the lowest mean category WAPE.</p></div></article>
+<article><div class="summary-label">Across categories</div><div><h3>The best method varies</h3><p><b>Three methods</b> achieve the lowest MAE across the four categories.</p></div></article>
+<article><div class="summary-label">Prices and promotions</div><div><h3>Setting B helps in most cases</h3><p>It lowers MAE in <b>9 of 12</b> method-category comparisons.</p></div></article>
+</div><div class="footer"><span>Weekly retail sales forecasting</span><span>11 / 12</span></div></section>
+<section class="slide closing"><div class="kicker">Limitations</div><h2>How far can we generalize?</h2>
+<div class="limits-grid">
+<article><h3>Limited data</h3><p>Only three annual cycles are available to learn and evaluate seasonal patterns. Changes in demand or product availability may reduce future accuracy.</p></article>
+<article><h3>Future information</h3><p>Setting B uses forecast-week prices and promotions, but their availability at the forecast origin has not been verified.</p></article>
+<article><h3>Model limitations</h3><p>Naive repeats last week. SARIMAX may miss nonlinear patterns, while XGBoost relies on selected features and past relationships.</p></article>
+<article><h3>Timestral pretraining</h3><p>Whether Timestral saw this dataset or related data during pretraining is unknown. Prior exposure could affect its accuracy.</p></article>
+</div><div class="footer"><span>Weekly retail sales forecasting</span><span>12 / 12</span></div></section>
+</body></html>

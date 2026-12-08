@@ -1,4 +1,4 @@
-﻿# Repository setup and usage
+# Repository setup and usage
 
 This repository contains notebooks for preparing weekly retail sales data, generating forecasts, comparing methods and producing the technical report. See [project-specification.md](project-specification.md) for the research design, current results and outstanding work.
 
@@ -84,3 +84,7 @@ Do not create, add or run software tests in this repository. This restriction do
 
 After generating the report figures, run `.\.venv\Scripts\python.exe scripts/audit_figures.py` from the repository root to regenerate the color-vision and grayscale contact sheets and contrast measurements in `accessibility-audit/`. The previews use the Machado et al. simulation implemented by Colorspacious; they are not a certification of accessibility.
 
+
+## Oral presentation
+
+Open [presentation/presentation.html](presentation/presentation.html) in a browser to view the twelve slides. To regenerate the PDF in Chrome, open the HTML file, print to PDF with backgrounds enabled, and disable headers and footers. The page size is defined in the HTML. The speaking plan and timings are in [presentation/oral-presentation-plan.md](presentation/oral-presentation-plan.md).
