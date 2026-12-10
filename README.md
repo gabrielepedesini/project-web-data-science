@@ -51,7 +51,7 @@ The final save section of each model notebook writes test forecasts to:
 - `data/forecasts/naive/<category>_forecast.csv`
 - `data/forecasts/<method>/<category>/setting_a.csv` and `setting_b.csv`, where `<method>` is `sarimax`, `xgboost` or `timestral`
 
-The comparison notebooks use saved forecasts; their presence does not establish how the Timestral files were produced. Verify its run and configuration before treating its results as definitive. [scripts/metrics.py](scripts/metrics.py) provides MAE, WAPE, RMSE and bias; [scripts/forecast_plots.py](scripts/forecast_plots.py) provides store-level plots. Notebook 10 defines the shared style for its configuration-colour figures.
+The comparison notebooks use saved forecasts; their presence does not establish how the Timestral files were produced. Verify its run and configuration before treating its results as definitive. [scripts/metrics.py](scripts/metrics.py) provides MAE, WAPE, RMSE and bias; [scripts/figures.py](scripts/figures.py) provides store-level plots. Notebook 10 defines the shared style for its configuration-colour figures.
 
 ## Timing runs
 
@@ -59,9 +59,15 @@ The comparison notebooks use saved forecasts; their presence does not establish 
 
 ## LaTeX report
 
-[latex-draft/technical-report.tex](latex-draft/technical-report.tex) is a snapshot of notebook 10, not an automatically generated live view. It uses [polimi-title-page.tex](latex-draft/polimi-title-page.tex), the logo in `latex-draft/polimi-assets/` and the five PNG figures in `latex-draft/technical-report_files/`. The cover is adapted from the Politecnico di Milano 3I classical-format template, while the report styling follows the article-format template. Edit the bracketed cover fields in `technical-report.tex` before delivery; this is not the unmodified thesis template.
+[latex/technical-report.tex](latex/technical-report.tex) is a snapshot of notebook 10, not an automatically generated live view. It uses [polimi-title-page.tex](latex/polimi-title-page.tex), the logo in `latex/polimi-assets/` and the five PNG figures in `latex/technical-report_files/`. The cover is adapted from the Politecnico di Milano 3I classical-format template, while the report styling follows the article-format template. Edit the bracketed cover fields in `technical-report.tex` before delivery; this is not the unmodified thesis template.
 
-To compile the report with a LaTeX distribution, run twice from `latex-draft/`:
+To compile the report with Tectonic, run from `latex/` (the first run downloads required LaTeX packages):
+
+```powershell
+tectonic technical-report.tex
+```
+
+Alternatively, with a LaTeX distribution providing `pdflatex`, run twice from `latex/`:
 
 ```powershell
 pdflatex -interaction=nonstopmode -halt-on-error technical-report.tex
@@ -82,9 +88,15 @@ Do not create, add or run software tests in this repository. This restriction do
 
 ## Figure accessibility previews
 
-After generating the report figures, run `.\.venv\Scripts\python.exe scripts/audit_figures.py` from the repository root to regenerate the color-vision and grayscale contact sheets and contrast measurements in `accessibility-audit/`. The previews use the Machado et al. simulation implemented by Colorspacious; they are not a certification of accessibility.
+After generating the report figures, run `.\.venv\Scripts\python.exe scripts/figures.py audit` from the repository root to regenerate the color-vision and grayscale contact sheets and contrast measurements in `accessibility-audit/`. The previews use the Machado et al. simulation implemented by Colorspacious; they are not a certification of accessibility.
 
 
 ## Oral presentation
 
 Open [presentation/presentation.html](presentation/presentation.html) in a browser to view the twelve slides. To regenerate the PDF in Chrome, open the HTML file, print to PDF with backgrounds enabled, and disable headers and footers. The page size is defined in the HTML. The speaking plan and timings are in [presentation/oral-presentation-plan.md](presentation/oral-presentation-plan.md).
+
+To regenerate the category WAPE figure from the saved forecasts, run `.venv/bin/python scripts/figures.py wape` (or `.\.venv\Scripts\python.exe scripts/figures.py wape` on Windows). The script aligns evaluable test forecasts across all seven variants within each category.
+
+To regenerate the matrix of relative MAE changes, run `.venv/bin/python scripts/figures.py commercial-matrix` (or `.\.venv\Scripts\python.exe scripts/figures.py commercial-matrix` on Windows).
+
+To regenerate the accuracy and runtime plot, run `.venv/bin/python scripts/figures.py accuracy-runtime` (or `.\.venv\Scripts\python.exe scripts/figures.py accuracy-runtime` on Windows). It reads saved forecasts and the recorded timing JSON files.

@@ -38,19 +38,19 @@ Timestral B has the lowest pooled MAE, at 33.21 units, compared with 40.93 for N
 
 ### Slide 8
 
-The best method depends on the category. XGBoost B has the lowest MAE for Bag Snacks and Oral Hygiene, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza.
+The best method depends on the category. XGBoost B has the lowest WAPE for Bag Snacks and Oral Hygiene, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza. WAPE expresses total absolute error as a percentage of total actual sales.
 
 ### Slide 9
 
-This slide compares the MAE of settings A and B. Green shows where B reduces error; red shows where it increases error. Adding prices and promotions reduces MAE in nine of twelve method-category comparisons.
+This heatmap shows the percentage reduction in MAE from setting A to B. Blue indicates a reduction in error; red indicates an increase. Adding prices and promotions reduces MAE in nine of twelve method-category comparisons, assuming this information is known in advance.
 
 ### Slide 10
 
-We also consider computational cost. The recorded test procedure took about six seconds for XGBoost and 270 seconds for Timestral. The workloads and hardware differ, so these times do not provide a controlled comparison of model speed.
+We also consider computational cost. The recorded test procedure took about six seconds for XGBoost and 270 seconds for Timestral. These test times cover settings A and B together. Workloads and hardware differ, so the timings are not a controlled comparison of model speed.
 
 ### Slide 11
 
-Timestral B leads overall, but no single method leads in every category. Forecast-week prices and promotions improve accuracy in most comparisons.
+Timestral B reduces pooled MAE by 18.9 percent compared with Naive. XGBoost B is close, with mean category WAPE only 0.30 percentage points higher. The best method varies by category. Forecast-week prices and promotions reduce MAE in nine of twelve comparisons; for Frozen Pizza, all three methods improve by 24 to 29.7 percent. These results assume commercial information is known in advance.
 
 ### Slide 12
 

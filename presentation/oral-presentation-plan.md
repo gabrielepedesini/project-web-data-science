@@ -119,7 +119,7 @@ Alternatively, adapt [the category MAE figure](../latex/technical-report_files/m
 
 **Purpose:** Answer the second research question without claiming a causal effect.
 
-**On the slide:** Use [the commercial-input MAE difference figure](../latex/technical-report_files/commercial_input_mae_difference.png), enlarged enough to read, and highlight:
+**On the slide:** Use [the commercial-input MAE reduction heatmap](../latex/technical-report_files/commercial_input_mae_matrix.png), enlarged enough to read, and highlight:
 
 > **MAE decreases in 9 of 12 method-category comparisons**
 
@@ -129,7 +129,7 @@ Add a short note: *Conditional on knowing forecast-week commercial inputs in adv
 
 > We compare each supported method with and without forecast-week price and promotion information. Adding these inputs reduces MAE in nine of the twelve method-category comparisons, but increases it in the other three.
 >
-> All three methods improve for Frozen Pizza and Oral Hygiene Products. Results are mixed for Bag Snacks and Cold Cereal. Bars to the right indicate a reduction in MAE.
+> All three methods improve for Frozen Pizza and Oral Hygiene Products. Results are mixed for Bag Snacks and Cold Cereal. Blue cells indicate a percentage reduction in MAE, while red cells indicate an increase.
 >
 > This comparison assumes that the commercial information is known when the forecast is made. We have not verified that this is always possible in practice.
 
@@ -158,7 +158,7 @@ Add a small note: *Timestral training-data overlap is unknown.*
 Do not include the backup slides in the six-minute presentation. Show them only if relevant questions arise.
 
 1. **Store-level errors and bias:** use [the store distribution](../latex/technical-report_files/store_mae_distribution.png) and [the bias figure](../latex/technical-report_files/forecast_bias_overall.png). Explain that pooled bias can hide positive and negative errors that cancel out.
-2. **Runtime and model limitations:** use [the runtime figure](../latex/technical-report_files/runtime_by_model.png). The recorded times cover different workloads and hardware, so they are not a controlled comparison of model speed.
+2. **Runtime and model limitations:** use [the runtime figure](../latex/technical-report_files/accuracy_runtime.png). The recorded times cover different workloads and hardware, so they are not a controlled comparison of model speed.
 3. **Validation and metrics:** be ready to describe the three expanding validation folds and explain MAE and WAPE in words. WAPE is undefined when total actual sales are zero.
 
 ## Design and rehearsal notes
