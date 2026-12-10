@@ -72,7 +72,7 @@ The project code and notebooks are available at:
 
 \subsection{2. Data and preparation}
 
-We use dunnhumby's \href{https://www.dunnhumby.com/source-files/}{\emph{Breakfast at the Frat}} dataset, a real-world retail dataset containing weekly sales, prices and promotional information for products across multiple stores and four product categories: BAG SNACKS, COLD CEREAL, FROZEN PIZZA and ORAL HYGIENE PRODUCTS. The data cover 156 consecutive weeks, from 14 January 2009 to 4 January 2012.
+We use dunnhumby's \emph{Breakfast at the Frat} dataset (\url{https://www.dunnhumby.com/source-files/}), a dataset inspired by real-world retail data containing weekly sales, prices and promotional information for products across multiple stores and four product categories: BAG SNACKS, COLD CEREAL, FROZEN PIZZA and ORAL HYGIENE PRODUCTS. The data cover 156 consecutive weeks, from 14 January 2009 to 4 January 2012.
 
 The original observations refer to individual products, stores and weeks. To match the research question, we sum recorded product sales within each category and store to obtain a separate weekly sales series for each category-store pair.
 
@@ -279,17 +279,17 @@ SARIMAX overpredicts on average in both settings, while XGBoost underpredicts. A
 
 \subsubsection{5.5 Forecast accuracy and execution time}
 
-The comparison below shows the recorded validation procedure time alongside forecast accuracy and recorded test procedure time (Figure 5). Accuracy is the mean of the four category WAPEs, giving each category equal weight. Lower WAPE and shorter execution time are preferable. The plot shows Naive and both information settings for each supported method. Points for settings A and B share the same horizontal position because only their combined procedure time was recorded.
+Figure 5 shows training and validation time by method and setting on the left. The right panel shows the trade-off between test accuracy and execution time: points closer to the lower-left corner have lower WAPE and shorter times. Accuracy is the mean of the four category WAPEs, giving each category equal weight. Naive has no setting B.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{technical-report_files/accuracy_runtime.png}
-\caption{Recorded training and validation time, test procedure time and mean category WAPE.}
+\caption{Training and validation time (left) and test accuracy versus test time (right).}
 \end{figure}
 
 Timestral B has the lowest mean category WAPE (17.19\%), while XGBoost B achieves 17.49\% with a shorter recorded test procedure. Naive has the shortest recorded duration but the highest mean category WAPE among the variants shown.
 
-The validation and test timings cover all four categories and, for SARIMAX, XGBoost and Timestral, both settings A and B. Validation workloads differ: SARIMAX compares eight orders, XGBoost evaluates 100 configurations, and Timestral compares three history lengths. Naive has no parameters to select and its validation reference covers only weeks 105--130. They include final fitting where applicable and forecasting; the time for each setting was not measured separately. They are single recorded runs with different workloads and devices: Timestral used CUDA, while the other methods used CPU. The timing records do not establish the provenance of the forecasts used to calculate accuracy, so the plot is a descriptive comparison rather than a controlled speed benchmark.
+Each timing covers all four categories for the indicated setting. Validation includes candidate selection: SARIMAX compares eight orders, XGBoost evaluates 100 configurations, and Timestral compares three history lengths without retraining the pretrained model. Naive has no parameters to select and its validation reference covers only weeks 105--130. Test timing includes final fitting where applicable and forecasting; data loading and Timestral model loading are excluded. Timestral used CUDA and the other methods used CPU. In the Timestral timing run, history length was selected separately for A and B; the saved forecasts used a shared selection. The recorded times reflect these different procedures and devices.
 
 \clearpage
 \subsection{6. Conclusions}
@@ -298,7 +298,7 @@ We compared one-week-ahead forecasts for four product categories across the same
 
 \paragraph{Overall accuracy.} Timestral B achieved the lowest pooled MAE, at 33.21 units, compared with 40.93 units for Naive: a relative reduction of 18.9\%. It also had the lowest mean category WAPE, at 17.19\%. This result describes the saved exploratory forecasts rather than a verified independent estimate of future performance.
 
-\paragraph{A competitive alternative.} XGBoost B achieved a mean category WAPE of 17.49\%, only 0.30 percentage points above Timestral B. Its recorded test procedure took 5.70 seconds, compared with 270.01 seconds for Timestral. These durations cover both information settings and different workloads and devices, so they are descriptive measurements rather than a controlled comparison of model speed.
+\paragraph{Accuracy and execution time.} XGBoost B achieved a mean category WAPE of 17.49\%, compared with 17.19\% for Timestral B. Its recorded test procedure took 3.84 seconds, compared with 161.53 seconds for Timestral B, suggesting a useful accuracy--time trade-off.
 
 \paragraph{The best method varies by category.} Three methods achieved the lowest MAE across the four categories: XGBoost B led for Bag Snacks and Oral Hygiene Products, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza. The overall winner therefore need not be the best choice for every category.
 
@@ -308,7 +308,7 @@ We compared one-week-ahead forecasts for four product categories across the same
 
 The following limitations should be considered when interpreting these results:
 \begin{itemize}
-\item \textbf{Limited data.} The dataset covers only 156 weeks, about three years, leaving few annual cycles for model selection and evaluation. The data are real-world, and demand, promotions and product availability may change over time. Such changes can make forecasts less reliable; stationarity has not been established.
+\item \textbf{Limited data.} The dataset covers only 156 weeks, about three years, leaving few annual cycles for model selection and evaluation. The data are inspired by real-world retail, and demand, promotions and product availability may change over time. Such changes can make forecasts less reliable; stationarity has not been established.
 \item \textbf{Future information.} Setting B assumes that prices and promotions for the forecast week are known in advance.
 \item \textbf{Model limitations.} Naive cannot anticipate changes or use commercial inputs. SARIMAX fits each store separately and its linear structure may miss complex retail patterns. XGBoost depends on the selected features and historical patterns.
 \item \textbf{Timestral pretraining.} Timestral is pretrained, and we cannot establish whether it saw this dataset or related data during training. Prior exposure could affect its results, but this remains unconfirmed.

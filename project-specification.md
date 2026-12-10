@@ -73,7 +73,7 @@ The present report does not include a promotional versus non-promotional subgrou
 
 - `notebooks/01`-`04` cover exploration, preparation, features and the shared setup; `05`-`08` implement the forecasting methods; `09` compares saved forecasts; `10` presents the technical report.
 - `scripts/data_setup.py`, `scripts/metrics.py` and `scripts/figures.py` provide shared loading, metrics and model-notebook plots. Notebook 10 defines the shared styling and PNG export for its report figures. `scripts/figures.py` with the `audit` action generates color-vision and grayscale previews and contrast measurements in `accessibility-audit/`.
-- `colab/` contains timing notebook copies, dependencies, data and four recorded timing JSON files. The recorded validation/test durations in seconds are Naive 0.29/0.30, SARIMAX 1453.20/67.07, XGBoost 391.50/5.70 and Timestral 1992.06/270.01. The first three records report CPU and Timestral reports CUDA. These are single recorded procedure durations, with different workloads and computational configurations; they do not establish the provenance of the forecasts.
+- `colab/` contains timing notebook copies, dependencies, data and four timing JSON files. Naive retains the previous aggregate record; SARIMAX, XGBoost and Timestral contain the local measurements by setting documented below. These are single procedure durations with different workloads and computational configurations; they do not establish forecast provenance.
 - `latex-draft/technical-report.tex`, `polimi-title-page.tex`, `polimi-assets/` and `technical-report_files/` contain the editable LaTeX report and its five PNG figures. The cover is adapted from the Politecnico di Milano classical-format template and names Calugaru Stefan and Pedesini Gabriele; student IDs and advisor fields remain placeholders. The report is a snapshot of notebook 10, not an automatically synchronized export. A compiled nine-page version including the cover was visually inspected; generated PDFs and LaTeX auxiliary files are ignored by Git.
 - `presentation/` contains the earlier `update1` and `update2` slides, the oral presentation plan, and a twelve-slide HTML presentation with a PDF export. The presentation summarizes the saved exploratory comparison and assumes forecast-week commercial inputs are known in advance. Rehearsal and final review remain outstanding. `latex/ai-use-and-error-analysis.tex` contains the standalone AI-use and error-analysis document, based on the team journal for 17, 18 and 26 November.
 
@@ -92,7 +92,7 @@ The LaTeX report category comparison figure shows WAPE on the common evaluable s
 
 The report uses a matrix of percentage MAE reductions from setting A to B, calculated from unrounded MAE values on the same common sample. Regenerate it with `scripts/figures.py commercial-matrix`.
 
-The report compares mean category WAPE for Naive and both information settings with recorded test procedure durations shared by settings A and B. These durations cover both settings where applicable, use different workloads and devices, and do not establish forecast provenance. Regenerate the plot with `scripts/figures.py accuracy-runtime`.
+The report and presentation use the current setting-specific timing JSON records, alongside the earlier Naive timing. Regenerate the report figure with `scripts/figures.py accuracy-runtime`. The timings use different workloads and devices and do not establish forecast provenance.
 
 The accuracy and runtime figure also shows recorded validation procedure durations in a separate panel. These are different workloads; Naive has no model selection and its validation reference covers weeks 105--130.
 
@@ -100,6 +100,32 @@ The presentation category comparison uses WAPE calculated on the same common eva
 
 The presentation uses a slide-specific heatmap of percentage MAE reductions matching the report values for the price and promotion comparison.
 
-The presentation uses a slide-specific chart comparing recorded training and validation time with test accuracy and time, using the same inputs as the report figure.
+The presentation uses slide-specific charts with the report timings to compare setting-specific training, validation and test durations with forecast accuracy.
 
 The presentation conclusions summarize the same four findings as the report: overall accuracy, XGBoost B as an alternative, category-specific leaders, and the conditional contribution of commercial inputs.
+
+## Setting-specific timing notebooks
+
+Dedicated Colab notebooks measure SARIMAX, XGBoost and Timestral validation and test procedures separately for settings A and B, using all four categories. Each setting repeats category preparation. Timestral timing selects history per category and setting, unlike the shared selection in the saved forecast experiment; these runs do not replace saved forecasts. Data loading is outside measured phases and Timestral model loading is excluded. The environment field distinguishes local and Colab runs; a rerun overwrites the corresponding model JSON. A notebook or plan is not evidence that a timing run completed; consult the resulting JSON for completed phases, device and measurement environment.
+
+On 10 December 2026, the three local timing procedures completed sequentially on Windows. The recorded elapsed seconds are:
+
+| Method | Device | Validation A | Validation B | Test A | Test B |
+| --- | --- | ---: | ---: | ---: | ---: |
+| SARIMAX | CPU | 297.50 | 1102.90 | 18.21 | 46.02 |
+| XGBoost | CPU | 186.37 | 207.19 | 2.08 | 3.84 |
+| Timestral | CUDA | 822.45 | 1105.92 | 97.33 | 161.53 |
+
+Timestral loading took 2.34 seconds separately. These are single local observations with different workloads and devices; they are not Colab measurements and do not establish the provenance of the saved accuracy forecasts. The per-setting Timestral selection differs from the saved forecast protocol. Full precision, timestamps, device and environment are in the three `<method>_timing.json` files.
+
+The LaTeX source and runtime figure were updated for setting-specific timings on 10 December 2026. The report PDF was rebuilt using Tectonic 0.17.0, and the updated runtime section was visually inspected.
+
+The report runtime figure groups validation bars by method with separate setting colours; both time axes use logarithmic scales.
+
+The presentation timing slide and its PDF export were updated with setting-specific charts using the report timings. The speech notes distinguish the local model runs from the earlier Naive timing and explain the Timestral selection difference.
+
+The presentation timing slide uses separate setting colours and value labels, with a shared legend below both charts.
+
+The presentation conclusion compares XGBoost B and Timestral B on both mean category WAPE and recorded setting B test time.
+
+The HTML presentation uses a higher-contrast blue and orange palette for settings A and B, with a neutral Naive benchmark. The commercial-input heatmap uses a blue-to-red diverging scale and retains signed values; chart labels and scatterplot marker shapes also distinguish the settings.

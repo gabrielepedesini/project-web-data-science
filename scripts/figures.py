@@ -268,19 +268,29 @@ def generate_accuracy_runtime():
                ('XGBoost', 'setting_b'): (-12, -14), ('Timestral', 'setting_a'): (10, 7),
                ('Timestral', 'setting_b'): (10, -14)}
     fig, (validation_ax, ax) = plt.subplots(1, 2, figsize=(15, 5.5), gridspec_kw={'width_ratios': [1, 1.65]})
-    for i, method in enumerate(('Naive', 'SARIMAX', 'XGBoost', 'Timestral')):
+    setting_colors = {'A': '#397aa0', 'B': '#c87539'}
+    methods = ('Naive', 'SARIMAX', 'XGBoost', 'Timestral')
+    for i, method in enumerate(methods):
         with (ROOT / 'colab' / 'results' / f'{method.lower()}_timing.json').open() as source:
             timing = json.load(source)
-        duration = timing['validation']['elapsed_seconds']
-        validation_ax.barh(i, duration - 0.1, left=0.1, height=0.48, color=colors[method], zorder=3)
-        validation_ax.annotate(f'{duration:.2f} s', (duration, i), xytext=(8, 0),
-                               textcoords='offset points', va='center', fontsize=9, color=colors[method])
+        variants = [('Naive', timing['validation']['elapsed_seconds'], 0)] if method == 'Naive' else [
+            (setting, timing['validation'][setting]['elapsed_seconds'], offset)
+            for setting, offset in (('A', -0.18), ('B', 0.18))]
+        for setting, duration, offset in variants:
+            color = '#8793a1' if setting == 'Naive' else setting_colors[setting]
+            validation_ax.barh(i + offset, duration - 0.1, left=0.1, height=0.28, color=color, zorder=3)
+            validation_ax.annotate(f'{duration:.2f} s', (duration, i + offset), xytext=(5, 0),
+                                   textcoords='offset points', va='center', fontsize=8, color=color)
+    from matplotlib.patches import Patch
+    validation_ax.legend(handles=[Patch(color=setting_colors['A'], label='Setting A'),
+                                  Patch(color=setting_colors['B'], label='Setting B')],
+                         loc='upper right', frameon=False, fontsize=8)
     validation_ax.set_xscale('log')
     validation_ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g}'))
     validation_ax.set_xlim(0.1, 20000)
-    validation_ax.set_yticks(range(4), ['Naive (CPU)', 'SARIMAX (CPU)', 'XGBoost (CPU)', 'Timestral (CUDA)'])
+    validation_ax.set_yticks(range(len(methods)), methods)
     validation_ax.invert_yaxis()
-    validation_ax.set_xlabel('Time (s, log scale)')
+    validation_ax.set_xlabel('Time (s)')
     validation_ax.set_title('Training and validation time', fontweight='bold', color='#172033', pad=16)
     validation_ax.grid(axis='x', which='major', color='#e2e8f0')
     validation_ax.spines[['top', 'right']].set_visible(False)
@@ -288,26 +298,26 @@ def generate_accuracy_runtime():
     for method, setting in chosen:
         with (ROOT / 'colab' / 'results' / f'{method.lower()}_timing.json').open() as source:
             timing = json.load(source)
-        duration = timing['test']['elapsed_seconds']
+        duration = timing['test']['elapsed_seconds'] if method == 'Naive' else timing['test'][setting[-1].upper()]['elapsed_seconds']
         wape = np.mean(values[method, setting])
         label = method if method == 'Naive' else method + (' A' if setting == 'setting_a' else ' B')
         device = timing['device'].upper()
         ax.scatter(duration, wape, s=90, marker='o' if setting != 'setting_a' else 'D', color=colors[method], zorder=3)
         dx, dy = offsets[method, setting]
-        ax.annotate(f'{label} ({device})', (duration, wape), xytext=(dx, dy), textcoords='offset points',
+        ax.annotate(label, (duration, wape), xytext=(dx, dy), textcoords='offset points',
                     ha='left' if dx > 0 else 'right', fontsize=10, color=colors[method], fontweight='bold')
         print(f'{label}: {duration:.2f} s, mean category WAPE {wape:.2f}% ({device})')
     ax.set_xscale('log')
     ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g}'))
     ax.set_xlim(0.15, 1100)
     ax.set_ylim(15.5, 25)
-    ax.set_xlabel('Test time (s, log scale)')
+    ax.set_xlabel('Time (s)')
     ax.set_ylabel('Mean category WAPE (%)')
     ax.set_title('Test accuracy and time', fontweight='bold', color='#172033', pad=16)
     ax.grid(which='major', color='#e2e8f0')
     ax.spines[['top', 'right']].set_visible(False)
     ax.tick_params(colors='#475569')
-    fig.tight_layout()
+    fig.tight_layout(w_pad=4.5)
     fig.savefig(FIGURES / 'accuracy_runtime.png', dpi=300, facecolor='white')
 
 

@@ -55,17 +55,20 @@ The comparison notebooks use saved forecasts; their presence does not establish 
 
 ## Timing runs
 
-[colab/README.md](colab/README.md) explains the standalone timing notebooks and their different workloads. The four recorded JSON files in `colab/results/` are read by notebook 10. They record one validation and one test duration per method; they do not establish the provenance of the forecasts used for the accuracy comparison. Verify licensing before uploading the prepared data to Colab or Drive.
+The [Colab timing notebooks](colab/README.md) measure validation and test time separately for settings A and B and write `colab/results/<method>_timing.json`. Timestral timing selects history separately for each setting, unlike the saved forecast experiment. The current model measurements were made locally. Verify licensing before uploading prepared data to Colab or Drive.
 
 ## LaTeX report
 
 [latex/technical-report.tex](latex/technical-report.tex) is a snapshot of notebook 10, not an automatically generated live view. It uses [polimi-title-page.tex](latex/polimi-title-page.tex), the logo in `latex/polimi-assets/` and the five PNG figures in `latex/technical-report_files/`. The cover is adapted from the Politecnico di Milano 3I classical-format template, while the report styling follows the article-format template. Edit the bracketed cover fields in `technical-report.tex` before delivery; this is not the unmodified thesis template.
 
-To compile the report with Tectonic, run from `latex/` (the first run downloads required LaTeX packages):
+To compile the report with the project-local Tectonic installation, run from the repository root (the first run downloads required LaTeX packages):
 
 ```powershell
-tectonic technical-report.tex
+cd latex
+..\.venv\tectonic\tectonic.exe technical-report.tex
 ```
+
+Alternatively, use `tectonic technical-report.tex` from `latex/` if Tectonic is on your PATH.
 
 Alternatively, with a LaTeX distribution providing `pdflatex`, run twice from `latex/`:
 

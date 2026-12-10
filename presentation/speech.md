@@ -46,11 +46,11 @@ This heatmap shows the percentage reduction in MAE from setting A to B. Blue ind
 
 ### Slide 10
 
-We also consider computational cost. The recorded test procedure took about six seconds for XGBoost and 270 seconds for Timestral. These test times cover settings A and B together. Workloads and hardware differ, so the timings are not a controlled comparison of model speed.
+The left panel shows training and validation time for each method and setting. The right panel compares test accuracy and time: lower and further left means lower WAPE and shorter execution time. For setting B, the recorded test procedures took 3.84 seconds for XGBoost and 161.53 seconds for Timestral. These were local runs with different workloads and devices; the Naive timing is an earlier Colab record. Timestral timing used a separate history selection per setting, while the saved accuracy forecasts used a shared selection. The chart is descriptive, not a controlled speed benchmark.
 
 ### Slide 11
 
-Timestral B reduces pooled MAE by 18.9 percent compared with Naive. XGBoost B is close, with mean category WAPE only 0.30 percentage points higher. The best method varies by category. Forecast-week prices and promotions reduce MAE in nine of twelve comparisons; for Frozen Pizza, all three methods improve by 24 to 29.7 percent. These results assume commercial information is known in advance.
+Timestral B reduces pooled MAE by 18.9 percent compared with Naive. XGBoost B offers an accuracy and time trade-off: its mean category WAPE is 17.49 percent versus 17.19 percent for Timestral B, with recorded test times of 3.84 and 161.53 seconds respectively. The best method varies by category. Forecast-week prices and promotions reduce MAE in nine of twelve comparisons; for Frozen Pizza, all three methods improve by 24 to 29.7 percent. These results assume commercial information is known in advance.
 
 ### Slide 12
 
