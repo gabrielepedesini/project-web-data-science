@@ -1,5 +1,5 @@
 import {memo,useState} from 'react'
-import type {Data,Layout} from 'plotly.js'
+import type {Data} from 'plotly.js'
 import {Chart,colors,ink,grid,zero,slate} from './Chart'
 import {Checks,Select} from './Controls'
 import {format,methods,metrics,type Summary} from './data'
@@ -11,6 +11,7 @@ const model=(i:number)=>Math.ceil(i/2)
 const y=(i:number)=>!i?0:model(i)+(i%2?-.17:.17)
 const yaxis={range:[3.5,-.5],tickmode:'array' as const,tickvals:all,ticktext:methods,showgrid:false}
 const axis=(text:string)=>({title:{text},gridcolor:grid,showgrid:true})
+const translucent=(hex:string,opacity:number)=>`rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${opacity})`
 const horizontal=(i:number,name:string,value:number):Data=>({
   type:'bar',name,orientation:'h',x:[value],y:[y(i)],width:.298,
   marker:{color:colors[i]},cliponaxis:false,textposition:'outside',textfont:{size:11,color:ink},
@@ -27,8 +28,8 @@ function Accuracy({data}:{data:Summary}){
   const bestMae=Math.min(...group.values.map(row=>row[0]))
   const maeOrder=[...indices].sort((a,b)=>group.values[a][0]-group.values[b][0])
   return <article>
-    <div className="charthead"><h3>Overall forecast accuracy</h3>
-      <Select label="Aggregation" items={['Pooled observations',...categories.map(c=>c.name)]} index={scope}
+    <h3>Overall forecast accuracy</h3>
+    <div className="chart-filters"><Select label="Aggregation" items={['Pooled observations',...categories.map(c=>c.name)]} index={scope}
         set={n=>{setScope(n);if(metric===4){sort(0);direction(true)}}}/></div>
     <p className="accuracy-intro">MAE is the primary measure: lower values indicate more accurate forecasts. Select a column heading to sort.</p>
     <div className="scroll accuracy-table"><table>
@@ -52,14 +53,16 @@ function Panels({data,boxes=false}:Props & {boxes?:boolean}){
   const [index,select]=useState(0)
   const [visible,toggle]=useState(all)
   const ids=indices.filter(i=>visible.includes(model(i)))
+  const maxWape=Math.max(32,Math.ceil(Math.max(...data.categories.flatMap(c=>c.scores.values.map(r=>r[1]??0)))*1.1/5)*5)
   return <article>
     <h3>{boxes?'Distribution of store-level forecast errors':'Forecast accuracy by product category'}</h3>
+    <p className="result-lead">{boxes?'Compare how MAE varies across stores. Lower values indicate smaller errors.':'Compare WAPE across categories. Lower values indicate smaller errors relative to sales.'}</p>
     <div className="controls results-panel-filters">
       <Select label="Category" items={['All categories',...data.categories.map(c=>c.name)]} index={index} set={select}/>
       <Checks items={methods} values={visible} set={toggle} label="Visible series" legend="settings"/>
       <button className="reset" onClick={()=>{select(0);toggle(all)}}>Reset</button>
     </div>
-    <div className={index?'':'columns'}>{data.categories.map((cat,j)=>{
+    <div className={index?'result-panels':'columns result-panels'}>{data.categories.map((cat,j)=>{
       if(index && index!==j+1)return null
       const values=cat.scores.values.map(r=>r[1])
       const stores=Object.entries(cat.stores)
@@ -80,7 +83,7 @@ function Panels({data,boxes=false}:Props & {boxes?:boolean}){
       return <div key={cat.slug}><h4>{cat.name}</h4>
         <Chart zoom={false} label={cat.name+' · '+(boxes?stores.length+' stores · MAE (units)':cat.scores.n.toLocaleString('en-US')+' store-weeks · WAPE (%)')}
           traces={traces} empty={!ids.length} layout={{barmode:'overlay',boxmode:'overlay',yaxis:{...yaxis,type:'linear'},
-            xaxis:boxes?{...axis('Store-level MAE (units sold)'),rangemode:'tozero'}:{...axis('WAPE (%)'),range:[0,32],dtick:5},
+            xaxis:boxes?{...axis('Store-level MAE (units sold)'),rangemode:'tozero'}:{...axis('WAPE (%)'),range:[0,maxWape],dtick:5},
             margin:{l:78,r:40,t:8,b:48}}}/>
       </div>
     })}</div>
@@ -89,31 +92,92 @@ function Panels({data,boxes=false}:Props & {boxes?:boolean}){
   </article>
 }
 
+function MethodDistributions({data}:Props){
+  const [method,setMethod]=useState(0)
+  const [category,setCategory]=useState(0)
+  const selected=category ? [data.categories[category-1]] : data.categories
+  const variants=method===0?[0]:[method*2-1,method*2]
+  const descriptions=[
+    'MAE is the average absolute forecast error in units. Boxes show the median and middle 50% of store MAEs; whiskers extend to observations within 1.5 times the interquartile range. Points beyond them are outliers. Lower is better.',
+    'WAPE divides total absolute error by total actual sales. Each store contributes one value; WAPE is undefined when its actual sales sum to zero. Lower is better.',
+    'RMSE is measured in units and gives more weight to large errors. Each point is one store; the violin illustrates the distribution of store-level values. Lower is better.',
+    'Bias is the average forecast minus actual sales. Stores are ordered by bias separately for each setting, so bars at the same rank can represent different stores. Negative values indicate underprediction and positive values indicate overprediction.'
+  ]
+  const titles=['Store-level MAE','Store-level WAPE','Store-level RMSE','Store-level bias']
+  return <article className="method-distributions">
+    <h3>Explore results by method</h3>
+    <p>Inspect store-level errors for each method across the common evaluable test sample. Settings A and B use the same category-store-weeks. Results are exploratory.</p>
+    <div className="chart-filters">
+      <Select label="Forecasting method" items={methods} index={method} set={setMethod}/>
+      <Select label="Category" items={['All categories',...data.categories.map(c=>c.name)]} index={category} set={setCategory}/>
+    </div>
+    <div className="key">{variants.map(i=><span key={i}><i style={{background:colors[i]}}/>{data.variants[i]}</span>)}</div>
+    {[0,1,2,3].map(metric=><div className="distribution-section" key={metric}>
+      <h4>{titles[metric]}</h4><p>{descriptions[metric]}</p>
+      <div className={selected.length>1?'columns result-panels':'result-panels'}>{selected.map(cat=>{
+        const groups=variants.map(i=>({i,name:data.variants[i],color:colors[i],stores:Object.entries(cat.stores).flatMap(([id,score])=>{
+          const value=score.values[i][metric]
+          return value==null?[]:[{id,value,n:score.n}]
+        })}))
+        const traces:Data[]=groups.flatMap(({i,name,color,stores},group)=>{
+          const ordered=[...stores].sort((a,b)=>a.value-b.value)
+          if(metric===0)return [{type:'box',orientation:'h',x:stores.map(s=>s.value),y:stores.map(()=>name),name,
+            boxpoints:'outliers',marker:{color:ink,size:5},line:{color:ink,width:1.5},fillcolor:translucent(color,.45),quartilemethod:'linear',hoverinfo:'skip'} as Data]
+          if(metric===1)return [{type:'histogram',x:stores.map(s=>s.value),name,bingroup:'store-wape',opacity:.65,marker:{color,line:{color:'white',width:.5}},hovertemplate:name+'<br>Bin center: %{x:.2f}%<br>Stores: %{y}<extra></extra>'} as Data]
+          if(metric===2)return [
+            {type:'violin',y:stores.map(s=>s.value),x:stores.map(()=>group),name,points:false,width:.65,
+              line:{color},fillcolor:color,opacity:.38,hoverinfo:'skip',spanmode:'hard'} as Data,
+            {type:'scatter',mode:'markers',name,x:stores.map((_,j)=>group+(((j*37)%101)/100-.5)*.34),y:stores.map(s=>s.value),
+              marker:{color,size:5,opacity:.85},customdata:stores.map(s=>[s.id,s.n]),
+              hovertemplate:name+'<br>Store %{customdata[0]}<br>RMSE: %{y:.2f} units<br>%{customdata[1]} weeks<extra></extra>'} as Data]
+          return [{type:'bar',x:ordered.map((_,j)=>j+1),y:ordered.map(s=>s.value),name,marker:{color},
+            customdata:ordered.map(s=>[s.id,s.n]),hovertemplate:name+'<br>Store %{customdata[0]}<br>Bias: %{y:+.2f} units<br>%{customdata[1]} weeks<extra></extra>'} as Data]
+        })
+        return <div key={cat.slug}><h4>{cat.name}</h4>
+          <Chart label={cat.name+' - '+methods[method]+' - '+titles[metric]} zoom={false} height={200} empty={!groups.some(g=>g.stores.length)} traces={traces}
+            layout={{barmode:metric===1?'overlay':metric===3?'group':undefined,
+              xaxis:metric===0?{title:{text:'MAE (units)'},rangemode:'tozero'}:metric===1?{title:{text:'WAPE (%)'},rangemode:'tozero'}:metric===2?{tickmode:'array',tickvals:groups.map((_,i)=>i),ticktext:groups.map(g=>g.name),range:[-.6,groups.length-.4]}:{title:{text:'Stores ranked separately'}},
+              yaxis:metric===0?{automargin:true}:metric===1?{title:{text:'Stores'},rangemode:'tozero'}:metric===2?{title:{text:'RMSE (units)'},rangemode:'tozero'}:{title:{text:'Bias (units)'},...zero},margin:{l:65,r:20,t:10,b:50}}}/>
+          <small>{groups.map(g=>g.name+': '+g.stores.length+' stores'+(metric===1&&g.stores.length<Object.keys(cat.stores).length?' with defined WAPE':'')).join(' | ')}</small>
+        </div>
+      })}</div>
+    </div>)}
+    <p className="chart-note">Scores use the shared sample across all seven variants, which may differ from the method-specific samples in the notebooks. Each store contributes one score per setting; the tooltip reports the number of evaluable weeks. Naive has no setting B.</p>
+  </article>
+}
+
 function Matrix({data}:{data:Summary}){
   const cats=data.categories
   const limit=Math.max(1,...cats.flatMap(c=>c.changes.map(v=>Math.abs(v??0))))
-  const x=methods.slice(1),y=cats.map(c=>c.name)
-  const annotations:Layout['annotations']=cats.flatMap((c,j)=>c.changes.map((v,k)=>({
-    x:x[k],y:y[j],showarrow:false,text:v==null?'—':(v>0?'+':'')+v.toFixed(1)+'%',
-    font:{size:15,color:Math.abs(v??0)/limit>.56?'white':ink}
-  })))
+  const cellColor=(value:number|null)=>{
+    const amount=Math.abs(value??0)/limit
+    const base=[247,248,250],target=(value??0)<0?[166,50,75]:[33,107,145]
+    return 'rgb('+base.map((v,i)=>Math.round(v+(target[i]-v)*amount)).join(',')+')'
+  }
   return <article>
     <h3>Impact of price and promotion information</h3>
-    <p>MAE reduction from setting A to B (%) &nbsp; = &nbsp; 100 × (MAE A − MAE B) / MAE A</p>
-    <div className="scroll"><div className="matrix">
-      <Chart label="MAE change with price and promotion information · Blue improves, red worsens" height={345}
-        traces={[{type:'heatmap',x,y,z:cats.map(c=>c.changes),xgap:4,ygap:4,zmin:-limit,zmax:limit,
-          colorscale:[[0,'#A6324B'],[.5,'#F7F8FA'],[1,'#216B91']],colorbar:{ticksuffix:'%',thickness:13},
-          customdata:cats.map(c=>x.map((_,k)=>'MAE A · '+c.scores.values[1+k*2][0].toFixed(2)+' units<br>MAE B · '+c.scores.values[2+k*2][0].toFixed(2)+' units')),
-          hovertemplate:'<b>%{y} · %{x}</b><br>%{customdata}<br>MAE reduction · %{z:+.2f}%<extra></extra>'}]}
-        layout={{annotations,xaxis:{side:'top'},yaxis:{autorange:'reversed',showgrid:false},margin:{t:38,l:155,r:65,b:10}}}/>
-    </div></div>
-    <p>A positive value indicates an improvement. The MAE is lower when price and promotion information is included. A negative value indicates that the MAE is higher. This comparison assumes that the commercial information is known at the forecast origin.</p>
+    <p>MAE reduction from setting A to B (%) = 100 &times; (MAE A &minus; MAE B) / MAE A</p>
+    <div className="impact-visual"><table className="impact-matrix">
+      <caption className="visually-hidden">Change in MAE by category and method. Positive values indicate lower MAE with setting B.</caption>
+      <thead><tr><th scope="col"><span className="visually-hidden">Category</span></th>{methods.slice(1).map(name=><th scope="col" key={name}>{name}</th>)}</tr></thead>
+      <tbody>{cats.map(cat=><tr key={cat.slug}><th scope="row">{cat.name}</th>{cat.changes.map((value,i)=>
+        <td key={i} style={{background:cellColor(value),color:Math.abs(value??0)/limit>.56?'white':'#172033'}}
+          title={'MAE A: '+cat.scores.values[1+i*2][0].toFixed(2)+' units; MAE B: '+cat.scores.values[2+i*2][0].toFixed(2)+' units'}>
+          {value==null?'N/A':(value>0?'+':'')+value.toFixed(1)+'%'}
+        </td>)}</tr>)}</tbody>
+    </table>
+      <div className="impact-scale" aria-label="Color scale: red means higher MAE, blue means lower MAE">
+        <div className="impact-scale-bar">{[-20,-10,0,10,20].filter(v=>Math.abs(v)<=limit).map(v=><span key={v} style={{bottom:(v+limit)/(2*limit)*100+'%'}}>{v}</span>)}</div>
+        <span className="impact-scale-label">MAE reduction from setting A to B (%)</span>
+      </div>
+    </div>
+    <p className="chart-note">A positive value means lower MAE with price and promotion information; a negative value means higher MAE. This conditional comparison assumes that commercial information is known at the forecast origin.</p>
   </article>
 }
 
 function Bias({data}:Props){
   const [visible,toggle]=useState(all)
+  const biasLimit=Math.max(20,Math.ceil(Math.max(...data.pooled.values.map(v=>Math.abs(v[3])))*1.15))
   return <article>
     <h3>Mean forecast bias across all categories</h3>
     <div className="controls results-legend-filters"><Checks items={methods} values={visible} set={toggle} legend="settings"/><button className="reset" onClick={()=>toggle(all)}>Reset</button></div>
@@ -121,7 +185,7 @@ function Bias({data}:Props){
       empty={!visible.length} traces={indices.filter(i=>visible.includes(model(i))).map(i=>{
         const value=data.pooled.values[i][3]
         return {...horizontal(i,data.variants[i],value),text:[format(value,3)]}
-      })} layout={{barmode:'overlay',yaxis,xaxis:{...axis('Forecast bias (units sold)'),...zero,range:[-20,20]}}}/>
+      })} layout={{barmode:'overlay',yaxis,xaxis:{...axis('Forecast bias (units sold)'),...zero,range:[-biasLimit,biasLimit]}}}/>
     <p>A bias close to zero does not necessarily mean small errors. Overpredictions and underpredictions can cancel each other out.</p>
   </article>
 }
@@ -132,7 +196,8 @@ function Timing({data}:Props){
   const log={...axis('Time (s)'),type:'log' as const,dtick:1,exponentformat:'none' as const}
   return <article>
     <h3>Accuracy and execution time</h3>
-    <div className="columns time">
+    <p className="result-lead">Compare accuracy with the recorded procedure times for each method and setting.</p>
+    <div className="columns time result-panels">
       <div><h4>Training and validation time</h4>
         <Chart label="Recorded validation seconds · Setting A upper / B lower" height={350}
           traces={times.map((t,i)=>{
@@ -164,8 +229,25 @@ function Timing({data}:Props){
   </article>
 }
 
+function Conclusions(){
+  return <article className="results-conclusions">
+    <h3>Conclusions</h3>
+    <p>We compared one-week-ahead forecasts for four product categories across the same 7,861 evaluable category-store-weeks. Forecast accuracy depends on the category, and adding price and promotion information often improves accuracy when those inputs are assumed to be known in advance.</p>
+    <div className="conclusion-grid">
+      <div><h4>Overall accuracy</h4><p>Timestral B had the lowest pooled MAE: 33.21 units, 18.9% below Naive. Its mean category WAPE was 17.19%.</p></div>
+      <div><h4>Accuracy and execution time</h4><p>XGBoost B achieved 17.49% mean category WAPE versus 17.19% for Timestral B, with shorter recorded test time (3.84 vs 161.53 seconds). Procedures and devices differed.</p></div>
+      <div><h4>The best method varies by category</h4><p>Lowest MAE: XGBoost B for Bag Snacks and Oral Hygiene, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza.</p></div>
+      <div><h4>Value of commercial information</h4><p>Prices and promotions reduced MAE in 9 of 12 comparisons, including all three methods for Frozen Pizza. The comparison assumes these inputs are known in advance and does not establish a causal effect.</p></div>
+    </div>
+    <div className="conclusion-limitations"><h4>Limitations</h4>
+      <p>The data cover 156 weeks and are inspired by real-world retail. Product availability and future conditions may differ, and advance availability of commercial inputs is unverified.</p>
+      <p>Timestral may have seen related data during pretraining; this is unconfirmed. The test period informed development, so results are exploratory and not an independent estimate of generalization.</p>
+    </div>
+  </article>
+}
+
 export default memo(function Results({data}:Props){
   return <><div className="section-intro"><p>To compare the forecasting methods fairly, we evaluate all of them on the same store-weeks in each category. The overall results combine the four categories.</p></div>
-    <Accuracy data={data}/><Panels data={data}/><Matrix data={data}/><Panels data={data} boxes/>
-    <Bias data={data}/><Timing data={data}/></>
+    <Accuracy data={data}/><MethodDistributions data={data}/><Panels data={data}/><Matrix data={data}/><Panels data={data} boxes/>
+    <Bias data={data}/><Timing data={data}/><Conclusions/></>
 })

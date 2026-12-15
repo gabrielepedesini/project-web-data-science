@@ -27,6 +27,7 @@ export const Chart=memo(function Chart({label,traces,layout={},height=310,view,e
   const [message,setMessage]=useState('')
   const [ready,setReady]=useState(false)
   const [visible,show]=useState(false)
+  const [seen,markSeen]=useState(false)
   const [small,narrow]=useState(false)
   const current=useRef(view)
   current.current=view
@@ -36,17 +37,21 @@ export const Chart=memo(function Chart({label,traces,layout={},height=310,view,e
       if(entries[0].isIntersecting){show(true);observer.disconnect()}
     },{rootMargin:'500px'})
     observer.observe(node)
+    const reveal=new IntersectionObserver(entries=>{
+      if(entries[0].isIntersecting){markSeen(true);reveal.disconnect()}
+    },{threshold:Math.min(.7,window.innerHeight*.55/Math.max(1,node.clientHeight))})
+    reveal.observe(node)
     const resize=new ResizeObserver(()=>{
       narrow(node.clientWidth<450)
       if(node.clientWidth && node.firstChild) Promise.resolve(Plotly.Plots.resize(node)).catch(()=>{})
     })
     resize.observe(node)
-    return ()=>{observer.disconnect();resize.disconnect();Plotly.purge(node)}
+    return ()=>{observer.disconnect();reveal.disconnect();resize.disconnect();Plotly.purge(node)}
   },[])
   useLayoutEffect(()=>{
     if(!visible || empty)return
     const node=el.current as HTMLElement as PlotlyHTMLElement
-    const axis={automargin:true,fixedrange:false,tickfont:{size:small?11:12,color:'#455369'},zeroline:false}
+    const axis={automargin:true,fixedrange:false,tickfont:{size:small?11:12,color:'#455369'},ticks:'outside' as const,ticklen:9,tickcolor:'rgba(0,0,0,0)',zeroline:false}
     const time:Partial<Layout['xaxis'] & object>={}
     if(view){
       const {dates,start,end}=view
@@ -85,7 +90,7 @@ export const Chart=memo(function Chart({label,traces,layout={},height=310,view,e
   },[visible,empty,traces,layout,view,height,small,zoom])
 
   return <figure aria-label={label}>
-    <div ref={el} role="img" aria-label={label} style={{height:empty?1:height,visibility:empty?'hidden':undefined}}/>
+    <div ref={el} className={seen&&ready?'chart-revealed':'chart-awaiting'} role="img" aria-label={label} style={{height:empty?1:height,visibility:empty?'hidden':undefined}}/>
     {!ready&&!empty&&!message&&<small className="loading" role="status">Loading chart…</small>}
     {empty && <p role="status">No observations for this selection.</p>}
     {message && <p role="alert">{message}</p>}

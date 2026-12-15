@@ -27,7 +27,7 @@ The planned source is dunnhumby's [Breakfast at the Frat](https://www.dunnhumby.
 .\.venv\Scripts\python.exe scripts/convert_excel_to_csv.py
 ```
 
-Notebooks 02 and 03 create or update category datasets in `data/processed/`; model notebooks write test forecasts to `data/forecasts/`. The current checkout contains raw, processed and forecast files, and some are tracked by Git. Source-data redistribution rights have not been verified: review licensing and the files included in a commit or upload before sharing the repository.
+Notebooks 02 and 03 create or update category datasets in `data/processed/`; model notebooks write test forecasts to `data/forecasts/`. The current checkout contains raw, processed and forecast files, and some are tracked by Git.
 
 ## Notebook workflow
 
@@ -55,7 +55,7 @@ The comparison notebooks use saved forecasts; their presence does not establish 
 
 ## Timing runs
 
-The [Colab timing notebooks](colab/README.md) measure validation and test time separately for settings A and B and write `colab/results/<method>_timing.json`. Timestral timing selects history separately for each setting, unlike the saved forecast experiment. The current model measurements were made locally. Verify licensing before uploading prepared data to Colab or Drive.
+The [Colab timing notebooks](colab/README.md) measure validation and test time separately for settings A and B and write `colab/results/<method>_timing.json`. Timestral timing selects history separately for each setting, unlike the saved forecast experiment. The current model measurements were made locally.
 
 ## LaTeX report
 
@@ -100,7 +100,7 @@ Open [presentation/presentation.html](presentation/presentation.html) in a brows
 
 ## Interactive website
 
-See [website/README.md](website/README.md) for local setup and usage. The complete website is for local use while data redistribution rights remain unresolved.
+See [website/README.md](website/README.md) for local setup and Vercel or Cloudflare Pages build settings. The complete static site builds to `website/dist/` from pre-generated `website/deploy-assets/`; builds do not regenerate forecasts or require Python.
 
 To regenerate the category WAPE figure from the saved forecasts, run `.venv/bin/python scripts/figures.py wape` (or `.\.venv\Scripts\python.exe scripts/figures.py wape` on Windows). The script aligns evaluable test forecasts across all seven variants within each category.
 

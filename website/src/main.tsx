@@ -6,14 +6,14 @@ import githubMark from './github.svg'
 import logo from '../W&DS_logo.png'
 import './style.css'
 
-const Explorer = __PRIVATE__ ? lazy(()=>import('./Explorer')) : ()=>null
-const Results = __PRIVATE__ ? lazy(()=>import('./Results')) : ()=>null
-const sections = ['Overview','Data Exploration','Experimental Design','Forecast Explorer','Results','Resources']
+const Explorer = lazy(()=>import('./Explorer'))
+const Results = lazy(()=>import('./Results'))
+const sections = ['Overview','Data Exploration','Experimental design & methods','Forecast Explorer','Results','Resources']
 const ids = ['overview','data-explorer','experimental-design','forecast-explorer','results','resources']
-const pages = __PRIVATE__ ? [1,3,4] : [2,5]
+const pages = [1,2,3,4]
 const navigation = ['','Data','Study design','Forecasts','Results','Resources']
 const repo = 'https://github.com/gabrielepedesini/project-web-data-science'
-const base = __PRIVATE__ ? './' : repo+'/blob/main/'
+const base = './'
 const links = [
   ['Technical report',base+'latex/technical-report.pdf'],
   ['Presentation',base+'presentation/presentation.pdf'],
@@ -210,34 +210,28 @@ function App(){
     <a className="skip" href="#main">Skip navigation</a><Navigation/>
     <main className="wrap" id="main">
       <section id="overview">
-        <div className={__PRIVATE__?'intro':'intro public'}>
+        <div className="intro">
           <div>
             <h1>Time Series Forecasting <span>of Store-Level Retail Sales</span></h1>
+            <p className="hero-description"><span className="hero-info-icon" aria-hidden="true">i</span><span>This site introduces the study and how we conducted it. The report presents the full analysis. Here you can also explore interactive charts by category, individual store, state and time period that are not included in the report.</span></p>
             <div className="authors"><span className="authors-label">Authors</span><span className="author-name">Stefan Calugaru</span><span className="author-divider" aria-hidden="true"></span><span className="author-name">Gabriele Pedesini</span></div>
             <div className="links report-link"><Resource index={0}/><a target="_blank" rel="noopener noreferrer" href={links[2][1]}>AI use &amp; errors <span aria-hidden="true">↗</span></a></div>
           </div>
-          {__PRIVATE__&&<div>{weekly?.data?<WeeklyProfile series={weekly.data}/>:<p role="status">{weekly?.error||'Loading weekly sales…'}</p>}</div>}
+          <div>{weekly?.data?<WeeklyProfile series={weekly.data}/>:<p role="status">{weekly?.error||'Loading weekly sales…'}</p>}</div>
         </div>
         <div className="question">
           <div className="kicker">Research question</div>
           <p>Which forecasting method <strong>most accurately predicts weekly category sales in individual stores</strong>, and does knowing future prices and promotions <strong>improve forecast accuracy?</strong></p>
         </div>
-        {__PRIVATE__ ? <dl>{[[data?.categories.length,'Product categories'],[methods.length,'Forecasting methods'],[weeks,'Test weeks'],[data?.pooled.n.toLocaleString('en-US'),'Common evaluable observations']].map(([n,label])=>
-          <div key={label}><dt>{label}</dt><dd>{n??'—'}</dd></div>)}</dl> :
-          <p>Data views are disabled pending redistribution approval.</p>}
+        <dl>{[[data?.categories.length,'Product categories'],[methods.length,'Forecasting methods'],[weeks,'Test weeks'],[data?.pooled.n.toLocaleString('en-US'),'Common evaluable observations']].map(([n,label])=>
+          <div key={label}><dt>{label}</dt><dd>{n??'—'}</dd></div>)}</dl>
       </section>
       {pages.filter(i=>i!==5).map(i=><section id={ids[i]} key={i} aria-labelledby={ids[i]+'-title'}>
-        <h2 className={__PRIVATE__ ? 'main-section-title' : undefined} id={ids[i]+'-title'}>{sections[i]}</h2>
+        <h2 className="main-section-title" id={ids[i]+'-title'}>{sections[i]}</h2>
         <Boundary><Suspense fallback={pending}>
           {i===2 ? <Study/> :
            !data ? pending : i===4 ? <Results data={data}/> : <Explorer data={data} forecast={i===3}/>}
         </Suspense></Boundary>
-        {i===1 && <div id="experimental-design" className="protocol" role="region" aria-labelledby="protocol-title">
-          <div className="protocol-heading">
-            <h3 id="protocol-title">Experimental design &amp; methods</h3>
-          </div>
-          <Study nested/>
-        </div>}
       </section>)}
     </main>
     <footer id="resources" aria-label="Resources" className="site-footer">

@@ -1,4 +1,4 @@
-"""Build the local, redistribution-blocked explorer data from saved files."""
+"""Build local explorer data from saved files."""
 
 import json
 import sys
@@ -87,6 +87,30 @@ def timing(method, setting):
     return row
 
 
+flags = ["FEATURE", "DISPLAY", "TPR_ONLY"]
+flag_counts = {flag: [0, 0, 0] for flag in flags}
+combination_names = ["No indicators active", "Display only", "Flyer only", "Flyer and display", "Price reduction only", "Other or unknown"]
+price_counts = {name: [0, 0, 0, 0] for name in combination_names}
+for chunk in pd.read_csv(ROOT / "data/raw/transactions.csv", usecols=flags + ["PRICE", "BASE_PRICE"], chunksize=250000):
+    for flag in flags:
+        flag_counts[flag][0] += int(chunk[flag].eq(1).sum())
+        flag_counts[flag][1] += int(chunk[flag].eq(0).sum())
+        flag_counts[flag][2] += int((~chunk[flag].isin([0, 1])).sum())
+    feature, display, tpr = (chunk[flag] for flag in flags)
+    groups = np.select([
+        feature.eq(0) & display.eq(0) & tpr.eq(0),
+        feature.eq(0) & display.eq(1) & tpr.eq(0),
+        feature.eq(1) & display.eq(0) & tpr.eq(0),
+        feature.eq(1) & display.eq(1) & tpr.eq(0),
+        feature.eq(0) & display.eq(0) & tpr.eq(1),
+    ], combination_names[:5], default=combination_names[5])
+    price, base = chunk.PRICE, chunk.BASE_PRICE
+    price_group = np.select([price.isna() | base.isna(), price.lt(base), price.eq(base), price.gt(base)], [3, 0, 1, 2], default=3)
+    counts = pd.crosstab(groups, price_group).reindex(index=combination_names, columns=range(4), fill_value=0)
+    for name in combination_names:
+        price_counts[name] = [a + int(b) for a, b in zip(price_counts[name], counts.loc[name])]
+products = pd.read_csv(ROOT / "data/raw/products.csv", dtype={"UPC": str})
+product_counts = products.groupby("CATEGORY")["UPC"].nunique().to_dict()
 coverage = pd.read_csv(ROOT / "data/processed/store_coverage.csv", dtype={"STORE_NUM": str})
 lookup = pd.read_csv(ROOT / "data/raw/stores.csv", dtype={"STORE_ID": str})
 columns = ["STORE_ID", "STORE_NAME", "ADDRESS_CITY_NAME", "ADDRESS_STATE_PROV_CODE"]
@@ -127,6 +151,7 @@ pooled = scores(pd.concat(frames))
 equal = np.mean([[v[1] for v in c["scores"]["values"]] for c in categories], axis=0).tolist()
 labels = [m if m == "Naive" else f"{m} {s[-1].upper()}" for m, s in variants]
 write("summary.json", dict(categories=categories, pooled=pooled, equal=equal, locations=metadata,
+                           product_counts=product_counts, promotion_counts=flag_counts, price_comparison=price_counts,
                            variants=labels, times=[timing(*v) for v in variants]))
 total = sum(c["candidates"] for c in categories)
 print("Candidates, common, excluded", total, pooled["n"], total-pooled["n"])

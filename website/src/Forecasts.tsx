@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,type ReactNode} from 'react'
 import {Chart,line,blue,orange,slate,ink,zero} from './Chart'
 import {Checks,Choices,Range,useWindow} from './Controls'
 import type {SeriesProps} from './Explorer'
@@ -7,10 +7,10 @@ import type {Data} from 'plotly.js'
 
 const symbols=['square','diamond','diamond','triangle-up','triangle-up','circle','circle']
 const glyphs=['■','◆','◆','▲','▲','●','●']
-const palette=[slate,blue,blue,'#197D75','#197D75',orange,orange]
+const palette=[slate,blue,orange,blue,orange,blue,orange]
 const tooltipNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:2})
 const tooltipValue=(value:Value,signed=false)=>value==null?'—':(signed&&value>0?'+':'')+tooltipNumber.format(value)
-export default function Forecasts({series,id,data,index,aggregate=false,allSeries}:SeriesProps & {aggregate?:boolean,allSeries?:Detail[]}){
+export default function Forecasts({series,id,data,index,aggregate=false,allSeries,storeControl}:SeriesProps & {aggregate?:boolean,allSeries?:Detail[],storeControl?:ReactNode}){
   const [setting,set]=useState(1)
   const [models,toggle]=useState([3])
   const rows:Forecast[]=aggregate ? series.forecasts[id].map(reference=>{
@@ -40,6 +40,7 @@ export default function Forecasts({series,id,data,index,aggregate=false,allSerie
     })
     return {i,trace,values,errors}
   })
+  const categoryName=allSeries?'all categories':data.categories[index].name
   const scope=!variants.length?'Actual sales only':'Common evaluable sample'
   const context=(allSeries?'All categories':data.categories[index].name)+' · '+(aggregate?'All retained stores':'Store '+id)+' · '+scope
   const empty=!selected.some(s=>s.values.slice(start,end+1).some(v=>v!=null))
@@ -47,11 +48,12 @@ export default function Forecasts({series,id,data,index,aggregate=false,allSerie
   const excluded=included.filter(r=>!r[2])
   return <>
     <div className="forecast-filters" aria-label="Forecast filters">
+      {storeControl&&<div className="forecast-store-control">{storeControl}</div>}
       <Choices label="Information setting" items={['Setting A','Setting B','Both']} value={setting} set={set}/>
       <Checks label="Forecasting methods" items={methods} values={models} set={toggle}/>
       <Range view={view}/>
     </div>
-    <div className="charthead"><h3>{aggregate?'Actual vs. predicted sales across stores':'Actual vs. predicted sales'}</h3></div>
+    <div className="charthead"><h4>{aggregate?'Actual vs. predicted sales across stores for ':'Actual vs. predicted sales for '}<em className="chart-scope">{categoryName}</em></h4></div>
     <div className="key"><span><b>━</b> Actual sales</span>{selected.map(({i})=>
       <span key={i}><b style={{color:palette[i]}}>{!i?'···':i%2?'╌╌':'━'}{glyphs[i]}</b> {data.variants[i]}</span>)}</div>
     <Chart label={'Actual sales and saved forecasts · '+context} height={440} view={view}
@@ -61,11 +63,11 @@ export default function Forecasts({series,id,data,index,aggregate=false,allSerie
       layout={{yaxis:{title:{text:'Units sold'},rangemode:'tozero'}}}/>
     <p className="chart-note">{aggregate ? 'Each weekly total sums actual sales and forecasts over the same common evaluable category-store pairs. The number included may vary by week; missing forecasts are not treated as zero.' : `${n} of ${included.length} selected weeks are in the common sample.`} {allSeries&&'Categories with higher sales contribute more to the total; errors can cancel across categories and stores.'} For each forecast, the models use sales observed up to the preceding week. Once the actual sales for that week are available, they can be used to forecast the next one.</p>
     {!variants.length?<p role="status">Select a model to compare forecasts and errors.</p>:<>
-    <div className="charthead"><h3>Weekly forecast errors</h3></div>
+    <div className="charthead"><h4>Weekly forecast errors for <em className="chart-scope">{categoryName}</em></h4></div>
     <Chart label={context+' · Forecast minus actual sales'} view={view} height={255} empty={empty}
       traces={selected.map(s=>({...s.trace(true),hovertemplate:'<b>'+data.variants[s.i]+'</b> · %{y:+,.2f} units<extra></extra>'}))}
       layout={{yaxis:{...zero,title:{text:'Error (units)'},range:[-extent,extent]}}}/>
-    <p className="chart-note">{aggregate ? 'Each value is the sum of forecast errors across the common evaluable stores for that week. Positive values indicate overprediction; negative values indicate underprediction.' : 'Bias is the average forecast minus actual sales. A positive bias means the model overpredicts on average; a negative bias means it underpredicts.'}</p>
+    <p className="chart-note">{aggregate ? 'Each value is the sum of forecast errors across the common evaluable stores for that week. Positive values indicate overprediction; negative values indicate underprediction.' : 'Each value is the forecast minus actual sales for that week. Positive values indicate overprediction; negative values indicate underprediction.'}</p>
     </>}
     {!aggregate && !!excluded.length && <div className="information-block"><h4>Excluded weeks ({excluded.length})</h4>
       {excluded.map(r=><p key={r[0]}>{r[0]} · {data.variants.flatMap((l,i)=>r[5+i*3]?[]:[l+' — '+(r[6+i*3]??'Missing')]).join(', ')}</p>)}

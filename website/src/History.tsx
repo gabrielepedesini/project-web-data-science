@@ -28,6 +28,7 @@ export default function History({series,data,index,id}:SeriesProps){
   const [salesState,setSalesState]=useState('IN')
   const [commercialState,setCommercialState]=useState('All states')
   const [seasonalState,setSeasonalState]=useState('All states')
+  const [distributionState,setDistributionState]=useState('All states')
   const [showCategoryButton,setShowCategoryButton]=useState(false)
   const sectionRef=useRef<HTMLDivElement>(null)
   const {calendar,history}=series
@@ -40,6 +41,7 @@ export default function History({series,data,index,id}:SeriesProps){
   const dates=useMemo(()=>calendar.map(w=>w[0]),[calendar])
   const salesView=useWindow(dates)
   const commercialView=useWindow(dates)
+  const distributionView=useWindow(dates)
   const name=data.categories[index].name
   const weekly=useMemo(()=>calendar.map((_,i)=>{
     const values=available(allStores.map(rows=>rows[i][0]))
@@ -59,6 +61,8 @@ export default function History({series,data,index,id}:SeriesProps){
     const values=seasonalStores.flatMap(rows=>rows.flatMap((row,i)=>calendar[i][1]===m+1&&row[0]!=null?[row[0]]:[]))
     return {value:median(values),n:values.length}
   }),[calendar,seasonalStores])
+  const distributionStores=Object.keys(history).filter(s=>distributionState==='All states'||data.locations[s].state===distributionState)
+  const observedSales=distributionStores.flatMap(s=>available(history[s].slice(distributionView.start,distributionView.end+1).map(row=>row[0])))
   const selectedId=ids.includes(store)?store:ids[0]
   const selected=history[selectedId]
   const area=(state:string)=>state==='All states'?'All retained stores':stateName(state)+' · Retained stores'
@@ -81,10 +85,10 @@ export default function History({series,data,index,id}:SeriesProps){
   },[])
   return <div ref={sectionRef} className="data-sections">
     <article>
-      <h3>Weekly sales</h3>
+      <h4>Weekly sales across <em className="chart-scope">{name}</em> stores</h4>
       <p>The original observations refer to individual products, stores and weeks. We sum recorded product sales within each category and store to obtain a separate weekly sales series for each category-store pair.</p>
       <div className="chart-filters"><Range view={salesView}/></div>
-      <div className="charthead"><h4>Total recorded units</h4></div>
+      <div className="charthead"><h5>Total recorded units</h5></div>
       <Chart label={name+' · All retained stores · Weekly total of observed units'} height={360} view={salesView}
         traces={[{...line('Observed sales',dates,weekly.map(r=>r.value)),fill:'tozeroy',fillcolor:'rgba(32,92,145,.055)',
           mode:'lines+markers',marker:{size:4,color:blue},customdata:weekly.map(r=>r.n),
@@ -121,14 +125,27 @@ export default function History({series,data,index,id}:SeriesProps){
       </div>
     </article>
     <article>
-      <h3>Prices and promotions</h3>
+      <h4>Sales distribution for <em className="chart-scope">{name}</em></h4>
+      <p>Explore how weekly sales vary across retained stores.</p>
+      <div className="chart-filters">
+        <Select label="State" items={states.map(stateName)} index={states.indexOf(distributionState)} set={i=>setDistributionState(states[i])}/>
+        <Range view={distributionView}/>
+      </div>
+      <div className="charthead"><h5>Distribution of recorded sales</h5></div>
+      <Chart label={name+' sales distribution across selected store-weeks'} height={320} zoom={false} empty={!observedSales.length}
+        traces={[{type:'histogram',x:observedSales,marker:{color:blue,line:{color:'white',width:.5}},hovertemplate:'Bin center: %{x} units<br>Store-weeks: %{y}<extra></extra>'}]}
+        layout={{xaxis:{title:{text:'Recorded units per store-week'}},yaxis:{title:{text:'Store-weeks'},rangemode:'tozero'},bargap:.03}}/>
+      <p className="chart-note">Each observation is one retained store in one selected week. Missing observations are excluded. The distribution is descriptive and includes test-period weeks when selected.</p>
+    </article>
+    <article>
+      <h4>Prices and promotions for <em className="chart-scope">{name}</em></h4>
       <p>For each category-store-week, we also summarize the prices and promotional indicators of the recorded products. Products are weighted equally, without using sales from the week being forecast.</p>
       <div className="chart-filters">
         <Select label="Indicator" items={indicators} index={field} set={select}/>
         <Select label="State" items={states.map(stateName)} index={states.indexOf(commercialState)} set={i=>setCommercialState(states[i])}/>
         <Range view={commercialView}/>
       </div>
-      <div className="charthead"><h4>{indicators[field]}</h4></div>
+      <div className="charthead"><h5>{indicators[field]}</h5></div>
       <p className="indicator-description">{indicatorDescriptions[field]}</p>
       <Chart label={name+' · '+area(commercialState)+' · Weekly median · '+indicators[field]+' (%)'} height={340} view={commercialView}
         empty={!commercial.slice(commercialView.start,commercialView.end+1).some(r=>r.n)}
@@ -139,10 +156,10 @@ export default function History({series,data,index,id}:SeriesProps){
       <p className="chart-note">Weekly median across {commercialStores.length} retained stores in the selected area. This comparison does not measure the causal effect of a price change or promotion.</p>
     </article>
     <article>
-      <h3>Seasonality</h3>
+      <h4>Seasonality for <em className="chart-scope">{name}</em></h4>
       <p>The data cover 156 consecutive weeks, about three years, leaving few annual cycles for model selection and evaluation.</p>
       <div className="controls"><Select label="State" items={states.map(stateName)} index={states.indexOf(seasonalState)} set={i=>setSeasonalState(states[i])}/></div>
-      <div className="charthead"><h4>Median recorded sales by month</h4></div>
+      <div className="charthead"><h5>Median recorded sales by month</h5></div>
       <Chart label={name+' · '+area(seasonalState)+' · '+seasonal.reduce((n,m)=>n+m.n,0).toLocaleString('en-US')+' store-weeks'} height={350}
         traces={[{type:'bar',x:months,y:seasonal.map(a=>a.value),marker:{color:blue},customdata:seasonal.map(a=>a.n),
           hovertemplate:'<b>%{x}</b> · %{y:,.2f} units<br>%{customdata} store-weeks<extra></extra>'}]}

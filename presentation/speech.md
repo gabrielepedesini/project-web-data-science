@@ -4,31 +4,57 @@ Speaker 1 presents slides 1–6. Speaker 2 presents slides 7–12.
 
 ## Speaker 1
 
-### Slide 1
+### Slide 1 — Research questions · 20 seconds
 
-Good morning. Our project compares methods for forecasting weekly category sales in individual stores. We also investigate whether knowing future prices and promotions improves accuracy.
+Good morning. Our project focuses on forecasting weekly retail sales at store level.
 
-### Slide 2
+We want to answer two questions: **which method predicts weekly category sales most accurately**, and **does knowing future prices and promotions improve forecast accuracy?**
 
-We use dunnhumby's Breakfast at the Frat dataset. It covers 156 weeks, 77 US stores and four product categories. We aggregate product-level sales into a weekly series for each category and store.
+### Slide 2 — Dataset · 30 seconds
 
-### Slide 3
+We use *Breakfast at the Frat*, a dataset provided by dunnhumby and described as inspired by real-world retail data.
 
-We compare four methods. Naive uses the latest observed sales as a benchmark. SARIMAX fits a statistical model to each series. XGBoost learns across stores within each category. Timestral is a pretrained model applied without retraining.
+It covers **156 weeks**, from January 2009 to January 2012, and includes data from **77 stores** across four US states. There are four product categories: Bag Snacks, Cold Cereal, Frozen Pizza and Oral Hygiene Products.
 
-### Slide 4
+The original records are at product level. We add the units sold to obtain weekly category sales for each store.
 
-We use the first 130 weeks for training, validation and final fitting, and the final 26 weeks for evaluation. For the models that require selection, we compare configurations using MAE across three expanding validation folds.
+### Slide 3 — Forecasting methods · 35 seconds
 
-### Slide 5
+We compare four forecasting approaches.
 
-We compare two information settings. Setting A uses past sales and calendar information. Setting B adds prices and promotions for the forecast week, assuming they are known in advance. Naive uses only the latest sales.
+**Naive** predicts next week’s sales using the latest observed week. It provides a simple benchmark.
 
-### Slide 6
+**SARIMAX** is a statistical model fitted separately to each category and store, using past sales patterns.
 
-Our main measure is MAE, the average absolute error in units sold. We also use WAPE to relate error to sales volume, RMSE to emphasize large errors, and bias to examine the average direction of errors.
+**XGBoost** is a machine learning method based on decision trees. We train one model per category, using data from multiple stores.
 
-My colleague will now present the results.
+Finally, **Timestral** is a pretrained time-series model. We use it *zero-shot*, meaning that we apply it without retraining it on our dataset.
+
+### Slide 4 — Training and validation · 30 seconds
+
+To evaluate the methods, we keep the data in chronological order. We use the first **130 weeks** for model selection and fitting, and the final **26 weeks** as the test period.
+
+For SARIMAX, XGBoost and Timestral, we compare configurations using three validation folds. In each fold, the available history expands, and we select configurations based on their validation error.
+
+We make rolling one-week forecasts: at each point, the models use sales observed up to the previous week.
+
+### Slide 5 — Information settings · 25 seconds
+
+We compare two information settings.
+
+**Setting A** uses past sales and calendar information. **Setting B** adds prices and promotions for the week being predicted.
+
+This lets us evaluate whether these additional inputs improve forecasts. However, setting B assumes that this information is known in advance. Naive uses only the latest sales observation.
+
+### Slide 6 — Evaluation measures · 35 seconds
+
+Our main metric is **MAE**, the average absolute difference between predicted and actual sales, measured in units. Lower is better.
+
+We also use **WAPE**, which expresses total absolute error as a percentage of actual sales, and **RMSE**, which gives more weight to large errors.
+
+Finally, **bias** shows whether forecasts tend to be too high or too low on average.
+
+Now that we have introduced the data, methods and evaluation, my colleague will present the results.
 
 ## Speaker 2
 

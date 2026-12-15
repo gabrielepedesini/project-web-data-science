@@ -13,6 +13,9 @@ export interface Category {
 type Phase = { elapsed_seconds: number, recorded_utc: string }
 export interface Summary {
   locations: Record<string,{name:string,city:string,state:string}>
+  product_counts: Record<string,number>
+  promotion_counts: Record<string,[number,number,number]>
+  price_comparison: Record<string,[number,number,number,number]>
   categories: Category[]
   variants: string[]
   pooled: Scores
@@ -48,7 +51,7 @@ function read(name:string) {
       if(!response.ok) throw Error(response.statusText)
       const data = await response.json()
       const valid = name==='summary'
-        ? data.locations && data.variants?.length===7 && data.times?.length===7 && data.equal?.length===7 &&
+        ? data.locations && data.product_counts && data.promotion_counts && data.price_comparison && data.variants?.length===7 && data.times?.length===7 && data.equal?.length===7 &&
           data.pooled?.values?.length===7 && data.categories?.length===4 &&
           data.categories.every((c:Category)=>c.scores.values.length===7 && Object.keys(c.stores).length)
         : data.calendar?.length===156 && data.coverage?.length &&
@@ -62,7 +65,6 @@ function read(name:string) {
 export function useFile<T extends Resource>(name:string) {
   const [file,setFile] = useState<{name:string,data?:T,error?:string}>()
   useEffect(()=>{
-    if(!__PRIVATE__) return
     let current=true
     read(name).then(data=>{if(current)setFile({name,data:data as T})})
       .catch(()=>{if(current)setFile({name,error:'Missing or invalid '+name+'.json. Rebuild the local export and reload.'})})

@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --mode private",
+    "dev": "vite",
     "build": "tsc && vite build",
-    "build:private": "tsc && vite build --mode private",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "snapshot": "node scripts/snapshot.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",

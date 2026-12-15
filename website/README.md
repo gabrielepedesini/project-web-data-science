@@ -1,59 +1,58 @@
 # Retail Forecasting
 
-The local edition has three navigation links, Data, Forecasts and Results. Experimental design and methods appear below the historical charts. The logo returns to the overview, GitHub opens the repository and the footer links to the documents. The public edition includes the overview, design and resource links. See [the source and visualization inventory](MANIFEST.md) for the export schema, evaluation counts and documentation discrepancies.
+The complete static website includes Data, Study design, Forecasts and Results. It uses pre-generated JSON and includes the report, presentation and AI-use document. The logo returns to the overview, GitHub opens the repository and the footer links to the documents. See [the source and visualization inventory](MANIFEST.md) for the export schema, evaluation counts and documentation discrepancies.
 
 ## Run locally
 
-Use Node.js 22.17 or a compatible Node 22 release from 22.12 onward. The offline export uses the repository's Python 3.12 environment with NumPy 2.5.5, pandas 3.1.1 and Matplotlib 3.11.2. The versions used for the builds were Node 22.17.0 and npm 10.9.2. The lockfile pins frontend dependencies.
+Use Node.js 22.12 or newer. From `website/`, install dependencies and start the site:
 
-Stop any Vite processes serving this site before reinstalling dependencies on Windows. From the repository root in PowerShell, with the original saved files in place, run
-
-```powershell
-Set-Location website
-npm.cmd ci
-..\.venv\Scripts\python.exe -B scripts/export.py
-npm.cmd run dev
+```sh
+npm ci
+npm run dev
 ```
 
-Open the loopback address printed by Vite. Keep the server local. Repeat the export after changes to the saved CSVs, timing files or shared metric code. It overwrites the five generated JSON files under `local-data/`. No notebooks, model fitting, random sampling or network access are needed for the export.
+Open the local address printed by Vite. The site uses the pre-generated data and documents in `deploy-assets/`. No Python environment or model run is needed to open it.
 
-To run the compiled private edition from `website/`, use
-
-```powershell
-npm.cmd run build:private
-npm.cmd run preview -- --mode private
-```
-
-The private build is in `private-build/`. It works on a local static HTTP server without Python or the original research files. Use HTTP to allow relative JSON requests. The Vite private preview command also expects the export directory.
+To regenerate the data after changing the saved research inputs or forecasts, run `scripts/export.py` with the repository's Python environment, then `npm run snapshot` from `website/`. The snapshot command also copies the current report, presentation and AI-use PDFs into `deploy-assets/`.
 
 ## Exploring the publication
 
-- Use the sticky section links to navigate. Choose a category in Data Exploration to update the sales, commercial indicators and seasonality sections. Choose “Explore states and stores” below the sales chart to view the total for a state or an individual store. Commercial indicators and seasonality have their own state selections. These views contain only retained stores. Sales and commercial indicators use separate date windows. Seasonality uses the full period.
+- The first charts in Data count distinct products by category and distinct stores by state in the original lookup tables. These are not counts of stores retained for forecasting. Promotion charts summarize original sales-row indicators and compare price with base price by indicator combination, including missing values.
+- Use the sticky section links to navigate. Choose a category in Data Exploration to update the sales, commercial indicators and seasonality sections. Choose “Explore states and stores” below the sales chart to view the total for a state or an individual store. Sales distributions, commercial indicators and seasonality have their own state selections. These views contain only retained stores. Sales and commercial indicators use separate date windows. Seasonality uses the full period.
 - In the individual-store view, the comparison adds the weekly mean units per observed store. In the state view, it adds the weekly total across all retained stores. The main sales chart also shows that total.
 - Date selectors list observed week endings. The 1M, 6M and 1Y shortcuts select the most recent 4, 26 and 52 weeks where available. “Custom dates” opens the start and end selectors. “All” restores the full calendar. Drag within a chart to pan and use its upper-right controls to zoom or reset the axes.
-- Data and Forecast Explorer open on an all-category overview. Data sums recorded units across retained category-store observations; select a category below the overview for commercial indicators and seasonality. Forecast Explorer sums actuals and forecasts over the common evaluable category-store observations each week; their number can vary. Higher-volume categories contribute more and errors can cancel. Select one category to expand the individual store view. Choose A, B or both and check any combination of methods. Naive appears once. Forecasts and Results use the common evaluable sample.
-- Select a column heading to sort. Bias sorts numerically in either direction. Wide tables, the timeline and the matrix scroll horizontally on compact screens.
-- Private builds bundle the three tracked PDFs from `latex/` and `presentation/`. Public builds link to the corresponding GitHub paths on `main`. Those links require network access and repository access. The publication itself loads scripts, fonts and private data locally.
+- Data and Forecast Explorer open on an all-category overview. Data sums recorded units across retained category-store observations; use the category selector above the overview to explore commercial indicators and seasonality. Forecast Explorer sums actuals and forecasts over the common evaluable category-store observations each week; their number can vary. Higher-volume categories contribute more and errors can cancel. Select one category to expand the individual store view. Choose A, B or both and check any combination of methods. Naive appears once. Forecasts and Results use the common evaluable sample.
+- In Results, choose a method to compare its available settings for store-level MAE, WAPE, RMSE and bias across the common evaluable test sample; select a category or show all four.
+- Select a column heading to sort. Bias sorts numerically in either direction. Wide tables and the timeline scroll horizontally on compact screens.
+- The build includes its JSON, fonts and the three documents under `deploy-assets/`; they are served from the same static site.
 
-## Publication blocker
+## Deploy the complete website
 
-**Do not publish `local-data/` or `private-build/`.** The root README and specification flag unresolved source redistribution rights. No repository grant was found for the category files (weekly history, commercial summaries, coverage, actuals and forecasts) or the summary (store and category scores, pooled and equal-weight results, changes and recorded times). All five generated files are withheld together pending verification. Git ignores both directories. Private mode rejects GitHub Actions, Cloudflare Pages and alternate build output directories. These safeguards cannot prevent manual uploads.
+The complete build uses the pre-generated snapshot in `deploy-assets/`: five derived JSON files and three PDF documents. It does not read the original data, run Python or train models during deployment. The snapshot is part of the website source and must be included when copying the folder or committing the deploy source.
 
-For a data-free deployment use the following commands in `website/`. No Python environment or export is required.
+From `website/`, install dependencies and create or preview the complete static build:
 
-```powershell
-npm.cmd ci
-npm.cmd run build
-npm.cmd run preview
+```sh
+npm ci
+npm run build
+npm run preview
 ```
 
-For Cloudflare Pages use `website` as the root, `npm run build` as the command and `dist` as the output. Use the standard dependency installation step with the committed lockfile. No environment variables are required. For GitHub Pages publish only the contents of `website/dist/` as the Pages artifact. Both builds use relative URLs and local fonts. Never deploy the repository root. The public edition omits the weekly profile, indicators, Data Explorer, Forecast Explorer and Results, including timings. It keeps the research question, experimental design and links to the original resources.
+The output is `dist/`. It can be copied to any static HTTP host and works without the repository, Python, the original data or a server-side application. Use HTTP rather than opening `index.html` directly, so the browser can load the JSON files. The links to the three documents resolve inside the build; the GitHub link remains an external link. The snapshot does not update automatically when the notebooks, source files or PDFs change.
 
-For an already authorized Cloudflare Pages project, the optional manual upload command from `website/` is `npx wrangler pages deploy dist --project-name YOUR_EXISTING_PROJECT`. This publishes files. No upload was run.
+To refresh the snapshot, run the local export if the research data or forecasts changed, then `npm run snapshot`. The snapshot command also copies the current report, presentation and AI-use PDFs from the repository. Review and include those changes in the deployment source. Running a build alone never regenerates the data.
 
-## Proposed root documentation additions
+### Vercel and Cloudflare Pages
 
-These edits are proposals only. The original files were left untouched.
+In the project settings, choose:
 
-- Append to `README.md` under a new heading `## Interactive website` the sentence “See [website/README.md](website/README.md) for local export, development and static builds. Publish only the data-free website/dist/ output while redistribution rights remain unresolved.”
-- Append to `project-specification.md` under `## Repository and deliverables` the bullet “`website/` provides a static interactive companion using saved forecasts, processed data and recorded timings. Its local export reuses the seven-variant common sample and shared metrics. The public build excludes all derived datasets pending licensing review. See [website/MANIFEST.md](website/MANIFEST.md) for sources and coverage.”
+| Setting | Value |
+| --- | --- |
+| Root directory | `website` |
+| Framework | Vite |
+| Install command | `npm ci` |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Node.js | 22 (22.12 or newer) |
+
+Cloudflare Pages can use the committed `.node-version`; on Vercel select Node.js 22 in project settings. No Python, environment variables, functions or database are needed. For direct static upload, upload only the contents of `website/dist/`. For a Git-connected deployment, commit the website source and `deploy-assets/` before connecting the branch: ignored `local-data/` is not needed. The hosting provider receives the repository content during a Git build, and a public repository exposes its tracked files and history independently of the website output.

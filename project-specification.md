@@ -16,8 +16,6 @@ The local data span 156 consecutive weeks, from 14 January 2009 to 4 January 201
 
 Notebook 02 prepares four category datasets and `store_coverage.csv` in `data/processed/`; notebook 03 adds the forecasting features to the category files. History features include sales lags of one, two and four weeks and a four-week mean based on earlier sales. Calendar features are month and ISO week of year. Price and promotion summaries use recorded products with equal product weights, not weights based on the sales of the week being forecast. Price-reduction features compare recorded price with recorded base price; their interpretation depends on product coverage and the unverified meaning of base price. One recorded zero price in Bag Snacks is retained in the source but treated as missing when building commercial summaries.
 
-**Licensing and sharing remain unresolved.** The current checkout contains raw source files, processed data, derived Colab data and forecasts, and Git tracks some of these files. Verify the source licence and rights for each form of redistribution before pushing, uploading or sharing; their presence in the repository is not evidence that redistribution is permitted.
-
 ## Forecasting methods and inputs
 
 The implemented comparison uses:
@@ -71,7 +69,7 @@ The present report does not include a promotional versus non-promotional subgrou
 
 ## Repository and deliverables
 
-- `website/` provides a local interactive companion. Its Data and Forecast views include weekly all-category totals; forecasts use the common evaluable category-store observations, while commercial indicators remain category-specific. Higher-volume categories contribute more to totals and forecast errors can cancel. See `website/README.md` for setup and the data-free public edition.
+- `website/` provides a local interactive companion, with a separate section for experimental design and methods. Its Data and Forecast views include weekly all-category totals; forecasts use the common evaluable category-store observations, while commercial indicators remain category-specific. Higher-volume categories contribute more to totals and forecast errors can cancel. The Results view ends with conclusions and limitations based on the technical report. It also includes method-specific store-level MAE, WAPE, RMSE and bias distributions on the common evaluable sample, which can differ from the individual notebook samples. Data exploration includes counts of distinct products by category and distinct stores by state from the original lookup tables, plus promotion indicator frequencies and price-to-base comparisons by indicator combination across original sales rows. Category exploration also shows the distribution of recorded store-week sales. The complete Vite site can be built for Vercel or Cloudflare Pages from the pre-generated `website/deploy-assets/` snapshot, without Python or model fitting during deployment. The complete site was deployed to Cloudflare Pages at https://wds-project.pages.dev/ on 15 December 2026 using a direct upload of the static build. The report introduction links to the interactive site; the updated PDF is included in the website snapshot and deployed build.
 
 - `notebooks/01`-`04` cover exploration, preparation, features and the shared setup; `05`-`08` implement the forecasting methods; `09` compares saved forecasts; `10` presents the technical report.
 - `scripts/data_setup.py`, `scripts/metrics.py` and `scripts/figures.py` provide shared loading, metrics and model-notebook plots. Notebook 10 defines the shared styling and PNG export for its report figures. `scripts/figures.py` with the `audit` action generates color-vision and grayscale previews and contrast measurements in `accessibility-audit/`.
@@ -83,7 +81,7 @@ See [README.md](README.md) for setup, execution and report compilation. Do not c
 
 ## Open work and decisions
 
-1. Verify licensing and redistribution rights, price and base-price definitions, product coverage, and whether forecast-week commercial inputs are known at each origin.
+1. Verify price and base-price definitions, product coverage, and whether forecast-week commercial inputs are known at each origin.
 2. Verify or reproduce the saved Timestral run and configuration before treating its ranking as definitive. Preserve model versions, inputs, seeds and runtime settings.
 3. Complete the planned promotional/non-promotional subgroup analysis and error analysis; investigate the positive SARIMAX Cold Cereal bias without presenting test-driven changes as independent evaluation.
 4. Review the report and LaTeX snapshot for submission, prepare the AI-use and error-analysis document and finalize the presentation. Keep report text aligned with the actual evidence and limitations.

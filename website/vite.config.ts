@@ -1,46 +1,39 @@
-import { defineConfig } from 'vite'
+﻿import { defineConfig } from 'vite'
 import { existsSync, readFileSync } from 'node:fs'
 
 const documents = ['latex/technical-report.pdf','presentation/presentation.pdf','latex/ai-use-and-error-analysis.pdf']
-const files = ['summary', 'bag_snacks', 'cold_cereal', 'frozen_pizza', 'oral_hygiene_products']
+const files = ['summary','bag_snacks','cold_cereal','frozen_pizza','oral_hygiene_products']
+const dataDir = 'deploy-assets/data'
+const documentPath = (doc: string) => 'deploy-assets/'+doc
 
-export default defineConfig(({ mode, command }) => {
-  const local = mode === 'private'
-  if (local && files.some(name => !existsSync('local-data/'+name+'.json')))
-    throw Error('Run scripts/export.py before using private mode')
+export default defineConfig(({ command }) => {
+  const missing = [...files.map(name=>dataDir+'/'+name+'.json'), ...documents.map(documentPath)].filter(path=>!existsSync(path))
+  if (missing.length) throw Error('Missing website assets: '+missing.join(', ')+'. See website/README.md.')
   return {
     base: './',
-    publicDir: local && command === 'serve' ? 'local-data' : false,
-    define: { __PRIVATE__: JSON.stringify(local) },
-    build: { outDir: local ? 'private-build' : 'dist' },
+    publicDir: command === 'serve' ? dataDir : false,
+    build: { outDir:'dist' },
     plugins: [{
-      name: 'block-data-publication',
+      name: 'website-assets',
       configureServer(server) {
-        if (local) for (const doc of documents) {
+        for (const doc of documents) {
           server.middlewares.use('/'+doc, (_,res)=>{
             res.setHeader('Content-Type','application/pdf')
-            res.end(readFileSync('../'+doc))
+            res.end(readFileSync(documentPath(doc)))
           })
         }
       },
       generateBundle() {
         this.emitFile({ type:'asset', fileName:'octicons-LICENSE.txt', source:readFileSync('src/octicons-LICENSE.txt') })
-        if (local) for (const doc of documents) {
-          this.emitFile({ type:'asset', fileName:doc, source:readFileSync('../'+doc) })
+        for (const doc of documents) {
+          this.emitFile({ type:'asset', fileName:doc, source:readFileSync(documentPath(doc)) })
         }
-        if (local) for (const name of files) {
-          this.emitFile({ type:'asset', fileName:name+'.json',
-            source: readFileSync('local-data/'+name+'.json') })
+        for (const name of files) {
+          this.emitFile({ type:'asset', fileName:name+'.json', source:readFileSync(dataDir+'/'+name+'.json') })
         }
         for (const font of ['inter', 'space-grotesk']) {
-          this.emitFile({ type:'asset', fileName:font+'-LICENSE.txt',
-            source: readFileSync('node_modules/@fontsource-variable/'+font+'/LICENSE') })
+          this.emitFile({ type:'asset', fileName:font+'-LICENSE.txt', source:readFileSync('node_modules/@fontsource-variable/'+font+'/LICENSE') })
         }
-      },
-      configResolved(config) {
-        if (local && (config.build.outDir !== 'private-build' || process.env.CF_PAGES || process.env.GITHUB_ACTIONS))
-          throw Error('Private builds are local only. Redistribution rights are unresolved.')
-        if (config.publicDir && (!local || command === 'build')) throw Error('Public asset copying is disabled')
       }
     }]
   }
