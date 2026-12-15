@@ -71,6 +71,8 @@ The present report does not include a promotional versus non-promotional subgrou
 
 ## Repository and deliverables
 
+- `website/` provides a local interactive companion. Its Data and Forecast views include weekly all-category totals; forecasts use the common evaluable category-store observations, while commercial indicators remain category-specific. Higher-volume categories contribute more to totals and forecast errors can cancel. See `website/README.md` for setup and the data-free public edition.
+
 - `notebooks/01`-`04` cover exploration, preparation, features and the shared setup; `05`-`08` implement the forecasting methods; `09` compares saved forecasts; `10` presents the technical report.
 - `scripts/data_setup.py`, `scripts/metrics.py` and `scripts/figures.py` provide shared loading, metrics and model-notebook plots. Notebook 10 defines the shared styling and PNG export for its report figures. `scripts/figures.py` with the `audit` action generates color-vision and grayscale previews and contrast measurements in `accessibility-audit/`.
 - `colab/` contains timing notebook copies, dependencies, data and four timing JSON files. Naive retains the previous aggregate record; SARIMAX, XGBoost and Timestral contain the local measurements by setting documented below. These are single procedure durations with different workloads and computational configurations; they do not establish forecast provenance.

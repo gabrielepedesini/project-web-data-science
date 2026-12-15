@@ -98,6 +98,10 @@ After generating the report figures, run `.\.venv\Scripts\python.exe scripts/fig
 
 Open [presentation/presentation.html](presentation/presentation.html) in a browser to view the twelve slides. To regenerate the PDF in Chrome, open the HTML file, print to PDF with backgrounds enabled, and disable headers and footers. The page size is defined in the HTML. The speaking plan and timings are in [presentation/oral-presentation-plan.md](presentation/oral-presentation-plan.md).
 
+## Interactive website
+
+See [website/README.md](website/README.md) for local setup and usage. The complete website is for local use while data redistribution rights remain unresolved.
+
 To regenerate the category WAPE figure from the saved forecasts, run `.venv/bin/python scripts/figures.py wape` (or `.\.venv\Scripts\python.exe scripts/figures.py wape` on Windows). The script aligns evaluable test forecasts across all seven variants within each category.
 
 To regenerate the matrix of relative MAE changes, run `.venv/bin/python scripts/figures.py commercial-matrix` (or `.\.venv\Scripts\python.exe scripts/figures.py commercial-matrix` on Windows).

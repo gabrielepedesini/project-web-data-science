@@ -1,0 +1,25 @@
+{
+  "name": "retail-forecasting",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode private",
+    "build": "tsc && vite build",
+    "build:private": "tsc && vite build --mode private",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "plotly.js-cartesian-dist-min": "^3.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/plotly.js": "^3.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.0"
+  }
+}
