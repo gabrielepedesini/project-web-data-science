@@ -13,11 +13,11 @@ const ids = ['overview','data-explorer','experimental-design','forecast-explorer
 const pages = [1,2,3,4]
 const navigation = ['','Data','Study design','Forecasts','Results','Resources']
 const repo = 'https://github.com/gabrielepedesini/project-web-data-science'
-const base = './'
+const deliverables = repo + '/blob/main/Deliverables/'
 const links = [
-  ['Technical report',base+'latex/technical-report.pdf'],
-  ['Presentation',base+'presentation/presentation.pdf'],
-  ['AI-use and error-analysis document',base+'latex/ai-use-and-error-analysis.pdf'],
+  ['Technical report',deliverables+'18_technical_report.pdf'],
+  ['Presentation',deliverables+'18_presentation_slides.pdf'],
+  ['AI-use and error-analysis document',deliverables+'18_AI_use_error_analysis.pdf'],
 ]
 function Resource({index}:{index:number}) {
   return <a target="_blank" rel="noopener noreferrer" href={links[index][1]}>{links[index][0]} <span aria-hidden="true">↗</span></a>
@@ -213,7 +213,7 @@ function App(){
         <div className="intro">
           <div>
             <h1>Time Series Forecasting <span>of Store-Level Retail Sales</span></h1>
-            <p className="hero-description"><span className="hero-info-icon" aria-hidden="true">i</span><span>This site introduces the study and how we conducted it. The report presents the full analysis. Here you can also explore interactive charts by category, individual store, state and time period that are not included in the report.</span></p>
+            <p className="hero-description">Explore weekly sales forecasts and the role of prices and promotions through interactive charts. The technical report presents the full study and methodology.</p>
             <div className="authors"><span className="authors-label">Authors</span><span className="author-name">Stefan Calugaru</span><span className="author-divider" aria-hidden="true"></span><span className="author-name">Gabriele Pedesini</span></div>
             <div className="links report-link"><Resource index={0}/><a target="_blank" rel="noopener noreferrer" href={links[2][1]}>AI use &amp; errors <span aria-hidden="true">↗</span></a></div>
           </div>

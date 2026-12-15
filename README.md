@@ -33,7 +33,7 @@ Notebooks 02 and 03 create or update category datasets in `data/processed/`; mod
 
 Run in the following order when rebuilding the experiment:
 
-1. [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb): inspect the four categories, coverage and potential inputs.
+1. [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb): inspect the four categories, coverage and potential inputs. Its final correlation section requires the processed files from notebooks 02 and 03.
 2. [02_data_cleaning_and_preparation.ipynb](notebooks/02_data_cleaning_and_preparation.ipynb): prepare weekly category-store data and coverage.
 3. [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb): add sales-history, calendar and commercial features.
 4. [04_experimental_setup.ipynb](notebooks/04_experimental_setup.ipynb): describe the shared periods and inputs.
@@ -100,7 +100,7 @@ Open [presentation/presentation.html](presentation/presentation.html) in a brows
 
 ## Interactive website
 
-See [website/README.md](website/README.md) for local setup and Vercel or Cloudflare Pages build settings. The complete static site builds to `website/dist/` from pre-generated `website/deploy-assets/`; builds do not regenerate forecasts or require Python.
+See [website/README.md](website/README.md) for local setup and Vercel or Cloudflare Pages build settings. The complete static site builds to `website/dist/` from pre-generated `website/deploy-assets/`; builds do not regenerate forecasts or require Python. Document links open the team 18 deliverables in the repository on GitHub.
 
 To regenerate the category WAPE figure from the saved forecasts, run `.venv/bin/python scripts/figures.py wape` (or `.\.venv\Scripts\python.exe scripts/figures.py wape` on Windows). The script aligns evaluable test forecasts across all seven variants within each category.
 

@@ -13,6 +13,7 @@ Paths refer to the repository root. R refers to `latex/technical-report.tex`, P 
 | Weekly errors | R §4 signed error formula, N09 §7 aggregate bars | Prediction minus actual on each common week, no averaging | Synchronized signed lines, zero reference and date window |
 | Category WAPE and overall scores | R tables 1–2 and Fig. 1, P slides 7–8, N09 §4 | Common rows per category or pooled, separate arithmetic mean of four category WAPEs | Shared-scale bars and sortable scope table |
 | Commercial inputs | R Fig. 2 and P slide 9 heatmaps | 100 × (MAE A − MAE B) / MAE A from unrounded category scores | Signed cells and hover |
+| Sales correlations | N01 section 10 | Pearson correlations of store-centered sales and each commercial indicator using complete pairs from eligible store histories over the full period | Heatmap, sample-size range and hover |
 | Store MAE distribution | R Fig. 3, N09 §6 boxplots | One MAE per store, linear quartiles and 1.5 IQR whiskers | Category, hover and store table |
 | Forecast bias | R Fig. 4, N09 §7 bars | Mean signed error over pooled common rows | Signed bar hover |
 | Accuracy and execution time | R Fig. 5, P slide 10, validation bars and test scatter | Recorded procedure seconds on log axes, equal-weight WAPE for accuracy | Hover, device and time table |
@@ -21,7 +22,7 @@ The five referenced PNGs in `latex/technical-report_files/` are `wape_by_categor
 
 ## View definitions
 
-- The interactive overview profile displays saved test-period actuals and Timestral B forecasts for Cold Cereal at store 10019, the explorer default. Predictions use the common sample and the week selector is keyboard-operated. The overview title and question come from the R cover and introduction. Names follow P slide 1. Resource links use the tracked technical report, presentation and AI-use PDFs and the repository URL in R.
+- The interactive overview profile displays saved test-period actuals and Timestral B forecasts for Cold Cereal at store 10019, the explorer default. Predictions use the common sample and the week selector is keyboard-operated. The overview title and question come from the R cover and introduction. Names follow P slide 1. Resource links point to the named team 18 PDFs in `Deliverables/` on the repository main branch.
 - Sales totals use available recorded units from the selected store or retained stores only. Counts show contributing stores per week. Monthly totals group the selected weekly observations by year and month of the week ending. Tooltips show contributing weeks and store-weeks. Partial months remain partial and empty groups remain null. These controls are display aggregations, separate from the experiment.
 - Commercial fields use the processed feature, display, TPR-only and price reduction summaries. The all-store view takes the weekly median of nonmissing values. Seasonality uses the N01 median by month of week ending across all years, optionally restricted to one store. Coverage uses the counts in the existing store coverage table.
 - The timeline uses R §4 and P slide 4 with the verified first week ending 14 January 2009, a seven-day interval, histories through weeks 52, 78 and 104 and final fitting through 130. The reference periods follow `scripts/data_setup.py`.

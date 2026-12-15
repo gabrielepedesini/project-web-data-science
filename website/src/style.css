@@ -547,6 +547,18 @@ a.store-toggle:hover {text-decoration:none}
 .store-panel .controls .comparison-toggle {min-height:44px;display:inline-flex;align-items:center}
 
 .dataset-overview {margin:36px 0 48px}
+.correlations {margin:48px 0 0}
+.correlations h4 {margin:0 0 12px}
+.correlations > p:not(.chart-note) {max-width:76ch}
+.correlation-table-wrap {overflow-x:auto;margin-top:24px}
+.correlation-table {border-collapse:separate;border-spacing:6px;width:100%;min-width:720px;table-layout:fixed;white-space:normal}
+.correlation-table caption {text-align:left;font-weight:600;margin:0 0 12px}
+.correlation-table th,.correlation-table td {position:static;border:0;white-space:normal}
+.correlation-table th {text-align:center;font-size:13px;line-height:1.3;padding:8px 5px;background:transparent}
+.correlation-table th:first-child {text-align:left;width:170px}
+.correlation-table td {text-align:center;font-weight:700;font-size:18px;padding:18px 8px;border-radius:4px;color:#17263b}
+.correlation-legend {display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:13px;margin:18px 0}
+.correlation-gradient {width:180px;height:12px;border-radius:3px;background:linear-gradient(to right,#0057b8,#f8f9fa,#b3261e)}
 .dataset-overview > h3 {font-family:var(--display);font-size:clamp(24px,2.4vw,31px);line-height:1.18}
 .dataset-overview > p {max-width:76ch}
 
@@ -585,8 +597,7 @@ figure {margin:20px 0 24px}
   }
 }
 
-.hero-description {display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid #e8c99e;border-left:4px solid #b96820;border-radius:8px;background:#fff7e9;color:#574328}
-.hero-info-icon {display:grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;background:#a95816;color:#fff;font:700 13px/1 var(--body)}
+.hero-description {max-width:54ch;margin-top:24px;color:#526477;font-size:16px;line-height:1.65}
 
 #data-explorer, #experimental-design, #forecast-explorer, #results {padding-top:clamp(72px,8vw,112px)}
 

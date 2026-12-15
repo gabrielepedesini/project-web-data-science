@@ -129,3 +129,19 @@ The presentation timing slide uses separate setting colours and value labels, wi
 The presentation conclusion compares XGBoost B and Timestral B on both mean category WAPE and recorded setting B test time.
 
 The HTML presentation uses a higher-contrast blue and orange palette for settings A and B, with a neutral Naive benchmark. The commercial-input heatmap uses a blue-to-red diverging scale and retains signed values; chart labels and scatterplot marker shapes also distinguish the settings.
+
+## Exploratory association between sales and commercial indicators
+
+The correlation analysis in notebook 01 uses the processed weekly data and eligible stores over all 156 weeks, including the forecast test period. For each category and indicator, it retains complete store-week pairs, subtracts each store's mean from both the sales and indicator values over those pairs, and calculates Pearson's correlation on the pooled deviations. The resulting coefficient describes a linear association within stores, not an effect size or causal relationship. Stores and observations are not independent, and seasonality, holidays, product mix, changing recorded-product coverage and simultaneous promotions are not controlled. No significance or uncertainty estimates were calculated. Indicator definitions and missing-value handling follow the existing processed data, including its values for weeks without discounted products. They describe recorded products, not a complete inventory. The meaning of base price is unverified.
+
+The observed within-store correlations for flyer feature, display and share of products below base price are, respectively: Bag Snacks 0.276, 0.231 and 0.188; Cold Cereal 0.440, 0.383 and 0.349; Frozen Pizza 0.495, 0.491 and 0.510; Oral Hygiene Products 0.285, 0.179 and 0.288. Notebook 01 displays the full results, including temporary price reduction only and mean reduction indicators and pair counts. These are descriptive associations, not proof that changing a price or promotion changes sales. They also do not replace the planned promotional versus non-promotional forecast error analysis.
+
+Notebook 01 includes a final optional section that recalculates these correlations from the processed inputs and displays a heatmap and observation counts. Run notebooks 02 and 03 first for this section. The section describes the full period and does not change model selection or the forecast evaluation.
+
+The HTML presentation includes a final backup slide with a combined promotion and price correlation heatmap, based on the notebook 01 full-period within-store exploratory analysis. The limitations and correlation slides are supplementary backup slides after the main slides and a thank-you slide.
+
+The website Data Exploration section calculates within-store correlations from the existing category history snapshot and displays all five indicators with the range of complete-pair counts and individual counts on hover. The calculation uses the full period and follows notebook 01; the static site does not require an additional correlation data file.
+
+The submission instructions specify a 6-8 page technical report and team 18 filenames `18_technical_report.pdf`, `18_AI_use_error_analysis.pdf`, and `18_presentation_slides.pdf`. The website links to these files in `Deliverables/` on the repository main branch. Their presence and final submission readiness have not been established by this link change. Website builds now use only the derived data snapshot; PDF links point to GitHub.
+
+The LaTeX technical report displays the full GitHub repository and interactive website URLs as clickable links; the local `latex/technical-report.pdf` was regenerated from that source.

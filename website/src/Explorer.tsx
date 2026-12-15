@@ -4,6 +4,7 @@ import {Range,Select,useWindow} from './Controls'
 import {Chart,line,blue,orange} from './Chart'
 import Forecasts from './Forecasts'
 import History from './History'
+import Correlations from './Correlations'
 
 export interface SeriesProps {series:Detail,id:string,data:Summary,index:number}
 export default function Explorer({data,forecast}:{data:Summary,forecast:boolean}){
@@ -58,7 +59,7 @@ export default function Explorer({data,forecast}:{data:Summary,forecast:boolean}
       {forecast ? <p>All methods produce rolling one-week forecasts using sales observed up to the preceding week. Setting A uses sales history and calendar information; setting B also uses price and promotion summaries for the forecast week, assuming they are known when the forecast is made. For a fair comparison, all methods and settings are evaluated on the same valid category-store-weeks, matched by store, forecast week and forecast origin. Naive has no price-and-promotion variant.</p> :
         <p>We use dunnhumby's <a href="https://www.dunnhumby.com/source-files/" target="_blank" rel="noopener noreferrer"><em>Breakfast at the Frat</em> dataset &#8599;</a>. The data cover 156 consecutive weeks, from 14 January 2009 to 4 January 2012.</p>}
     </div>
-    {!forecast&&<DatasetOverview data={data}/>}
+    {!forecast&&<DatasetOverview data={data} series={allSeries} error={allFiles.find(item=>item?.error)?.error}/>}
     <div className="category-analysis-heading"><h3>{forecast?'Forecasts by category':'Detailed category exploration'}</h3><p>{forecast?'Compare forecasts and errors across categories and individual stores.':'Explore weekly sales, sales distributions, prices and promotions for each category.'}</p></div>
     <div id={forecast?'forecast-category-selection':'category-selection'} className="controls series">
       {forecast&&<div className="category-context"><span>Explore forecasts</span><small>Choose a category to compare all retained stores</small></div>}
@@ -111,7 +112,7 @@ function AllCategoryHistory({series}:{series:Detail[]}){
   </article></div>
 }
 
-function DatasetOverview({data}:{data:Summary}){
+function DatasetOverview({data,series,error}:{data:Summary,series:Detail[],error?:string}){
   const products=Object.entries(data.product_counts).sort((a,b)=>a[1]-b[1])
   const productColors:Record<string,string>={'BAG SNACKS':'#C65D26','COLD CEREAL':'#205C91','FROZEN PIZZA':'#A45169','ORAL HYGIENE PRODUCTS':'#197D75'}
   const stateColors:Record<string,string>={IN:'#205C91',KY:'#A45169',OH:'#197D75',TX:'#C65D26'}
@@ -167,6 +168,7 @@ function DatasetOverview({data}:{data:Summary}){
           textposition:'inside',insidetextanchor:'middle',hovertemplate:label+': %{x:.2f}%<br>%{customdata[0]:,} of %{customdata[1]:,} rows<extra></extra>'}))}
         layout={{barmode:'stack',xaxis:{title:{text:'Percentage of rows within each combination'},range:[0,100]},yaxis:{automargin:true},margin:{l:155,r:20,t:12,b:55}}}/>
       <p className="chart-note">Each bar uses the original sales rows with that combination as its denominator. Other or unknown combinations are included when present; missing prices are reported separately. The meaning of base price is not verified, and this comparison does not establish a causal effect.</p>
+      {series.length === 4 ? <Correlations series={series}/> : <p role="status">{error || 'Loading correlation data...'}</p>}
     </div>
   </div>
 }
