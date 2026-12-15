@@ -36,9 +36,9 @@ function WeeklyProfile({series}:{series:Detail}){
     let frame=0
     const start=performance.now()
     const animate=(now:number)=>{
-      const position=((now-start)%6240)/6240
+      const position=(Math.max(0,now-start)%6240)/6240
       setProgress(position*100)
-      choose(Math.min(rows.length-1,Math.floor(position*rows.length)))
+      choose(Math.max(0,Math.min(rows.length-1,Math.floor(position*rows.length))))
       frame=requestAnimationFrame(animate)
     }
     frame=requestAnimationFrame(animate)
@@ -74,7 +74,7 @@ function WeeklyProfile({series}:{series:Detail}){
           if(e.pointerType!=='mouse')return
           setInteracting(true)
           const box=e.currentTarget.getBoundingClientRect()
-          choose(Math.min(rows.length-1,Math.max(0,Math.round((e.clientX-box.left)*(rows.length-1)/box.width))))
+          if(box.width>0)choose(Math.min(rows.length-1,Math.max(0,Math.round((e.clientX-box.left)*(rows.length-1)/box.width))))
         }}/>
     </div>
     <div><time>{date(rows[0][0])}</time><span>Weekly units</span><time>{date(rows.at(-1)![0])}</time></div>
@@ -178,7 +178,8 @@ function Navigation(){
 class Boundary extends Component<{children:ReactNode},{failed:boolean}> {
   state={failed:false}
   static getDerivedStateFromError(){return {failed:true}}
-  render(){return this.state.failed ? <p role="alert">Unable to render this section. Check the export and reload.</p> : this.props.children}
+  componentDidCatch(error:Error){console.error('Unable to render site content',error)}
+  render(){return this.state.failed ? <div role="alert" className="site-error"><p>Unable to load this content. Please reload the page.</p><button type="button" onClick={()=>location.reload()}>Reload page</button></div> : this.props.children}
 }
 
 function App(){
@@ -215,7 +216,6 @@ function App(){
             <h1>Time Series Forecasting <span>of Store-Level Retail Sales</span></h1>
             <p className="hero-description">Explore weekly sales forecasts and the role of prices and promotions through interactive charts. The technical report presents the full study and methodology.</p>
             <div className="authors"><span className="authors-label">Authors</span><span className="author-name">Stefan Calugaru</span><span className="author-divider" aria-hidden="true"></span><span className="author-name">Gabriele Pedesini</span></div>
-            <div className="links report-link"><Resource index={0}/><a target="_blank" rel="noopener noreferrer" href={links[2][1]}>AI use &amp; errors <span aria-hidden="true">↗</span></a></div>
           </div>
           <div>{weekly?.data?<WeeklyProfile series={weekly.data}/>:<p role="status">{weekly?.error||'Loading weekly sales…'}</p>}</div>
         </div>
@@ -250,4 +250,4 @@ function App(){
     </footer>
   </>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<Boundary><App/></Boundary>)

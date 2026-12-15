@@ -5,5 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time Series Forecasting of Store-Level Retail Sales</title>
 </head>
-<body style="margin:0"><div id="root"></div><script type="module" src="./src/main.tsx"></script></body>
+<body style="margin:0">
+  <div id="root"><main id="startup" role="status" style="font:16px Arial,sans-serif;color:#172033;max-width:42rem;margin:12vh auto;padding:24px;line-height:1.6"><h1>Time Series Forecasting of Store-Level Retail Sales</h1><p id="startup-message">Loading the study?</p><p id="startup-retry" hidden><button type="button" onclick="location.reload()">Reload page</button></p></main></div>
+  <script>
+    function startupFailed(message) {
+      var startup = document.getElementById('startup');
+      if (!startup) return;
+      document.getElementById('startup-message').textContent = message;
+      document.getElementById('startup-retry').hidden = false;
+      startup.setAttribute('role', 'alert');
+    }
+    window.setTimeout(function () {
+      startupFailed('The site is taking longer than expected to load. Please try reloading the page.');
+    }, 15000);
+  </script>
+  <script type="module" src="./src/main.tsx" onerror="startupFailed('The site could not start. Please reload the page.')"></script>
+</body>
 </html>

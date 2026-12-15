@@ -60,7 +60,7 @@ Now that we have introduced the data, methods and evaluation, my colleague will 
 
 ### Slide 7
 
-Timestral B has the lowest pooled MAE, at 33.21 units, compared with 40.93 for Naive. It also has the lowest average category WAPE. The two rankings can differ because they use different measures and category weights.
+Timestral B has the lowest pooled MAE, at 33.21 units, compared with 40.93 for Naive. It also has the lowest pooled WAPE, at 17.02 percent. This combines absolute errors and sales across all categories.
 
 ### Slide 8
 
@@ -76,7 +76,7 @@ The left panel shows training and validation time for each method and setting. T
 
 ### Slide 11
 
-Timestral B reduces pooled MAE by 18.9 percent compared with Naive. XGBoost B offers an accuracy and time trade-off: its mean category WAPE is 17.49 percent versus 17.19 percent for Timestral B, with recorded test times of 3.84 and 161.53 seconds respectively. The best method varies by category. Forecast-week prices and promotions reduce MAE in nine of twelve comparisons; for Frozen Pizza, all three methods improve by 24 to 29.7 percent. These results assume commercial information is known in advance.
+Timestral B reduces pooled MAE by 18.9 percent compared with Naive. XGBoost B offers an accuracy and time trade-off: its pooled WAPE is 17.55 percent versus 17.02 percent for Timestral B, with recorded test times of 3.84 and 161.53 seconds respectively. The best method varies by category. Forecast-week prices and promotions reduce MAE in nine of twelve comparisons; for Frozen Pizza, all three methods improve by 24 to 29.7 percent. These results assume commercial information is known in advance.
 
 ### Slide 12
 

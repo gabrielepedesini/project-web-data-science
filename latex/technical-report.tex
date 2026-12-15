@@ -173,27 +173,27 @@ Adding price and promotion inputs reduces pooled MAE for all three supported met
 
 SARIMAX has positive bias in both settings. XGBoost B has the bias closest to zero ($-0.47$ units), while Timestral B has a bias of $+2.42$ units. Bias can hide offsetting errors and should be considered alongside MAE.
 
-\paragraph{Equal-weight category comparison.} Pooled MAE can be influenced more strongly by categories with higher sales and larger errors in units. To give each category equal weight, we calculate WAPE separately for each category and average the four percentages. This mean differs from pooled WAPE.
+\paragraph{Pooled WAPE comparison.} We calculate overall WAPE by dividing the total absolute forecast error by the total actual sales across all common observations. Categories with larger sales volumes therefore contribute more to the result. Table~\ref{tab:pooled-wape} ranks the methods by pooled WAPE.
 
-Timestral B remains first with a mean category WAPE of 17.19\%. SARIMAX B ranks third, compared with fifth by pooled MAE. This comparison changes both the error measure and the category weighting, so the ranking change cannot be attributed to either factor alone.
+Timestral B ranks first at 17.02\%, followed by XGBoost B at 17.55\%. Because all methods are evaluated on the same observations and share the same total actual sales, pooled WAPE and pooled MAE produce the same ranking in this comparison. The category-level results below show how performance varies across product categories.
 
 \begin{table}[H]
 \centering
 \small
 \begin{tabular}{lr}
 \toprule
-Method & Mean category WAPE (\%) \\
+Method & Pooled WAPE (\%) \\
 \midrule
-Timestral B & 17.19 \\
-XGBoost B & 17.49 \\
-SARIMAX B & 18.46 \\
-Timestral A & 19.58 \\
-XGBoost A & 19.78 \\
-SARIMAX A & 21.46 \\
-Naive & 22.11 \\
+Timestral B & 17.02 \\
+XGBoost B & 17.55 \\
+XGBoost A & 18.49 \\
+Timestral A & 19.35 \\
+SARIMAX B & 19.48 \\
+Naive & 20.98 \\
+SARIMAX A & 22.36 \\
 \bottomrule
 \end{tabular}
-\caption{Equal-weight comparison across categories}\label{tab:equal-wape}
+\caption{Overall comparison ranked by pooled WAPE}\label{tab:pooled-wape}
 \end{table}
 
 \subsubsection{5.2 Differences across categories}
@@ -228,7 +228,6 @@ Thus, while Timestral B has the lowest pooled MAE, it does not lead in every cat
 \caption{One-week forecast WAPE by category and method.}
 \end{figure}
 
-\clearpage
 \paragraph{Contribution of price and promotion information.}
 To assess how the additional information changes forecast accuracy, we compare the MAE of setting B with the MAE of setting A for each method and category. We express the change as a percentage of the MAE in setting A:
 \[
@@ -279,7 +278,7 @@ SARIMAX overpredicts on average in both settings, while XGBoost underpredicts. A
 
 \subsubsection{5.5 Forecast accuracy and execution time}
 
-Figure 5 shows training and validation time by method and setting on the left. The right panel shows the trade-off between test accuracy and execution time: points closer to the lower-left corner have lower WAPE and shorter times. Accuracy is the mean of the four category WAPEs, giving each category equal weight. Naive has no setting B.
+Figure 5 shows training and validation time by method and setting on the left. The right panel shows the trade-off between test accuracy and execution time: points closer to the lower-left corner have lower WAPE and shorter times. Accuracy is pooled WAPE: total absolute error divided by total actual sales across all four categories. Naive has no setting B.
 
 \begin{figure}[H]
 \centering
@@ -287,7 +286,7 @@ Figure 5 shows training and validation time by method and setting on the left. T
 \caption{Training and validation time (left) and test accuracy versus test time (right).}
 \end{figure}
 
-Timestral B has the lowest mean category WAPE (17.19\%), while XGBoost B achieves 17.49\% with a shorter recorded test procedure. Naive has the shortest recorded duration but the highest mean category WAPE among the variants shown.
+Timestral B has the lowest pooled WAPE (17.02\%), while XGBoost B achieves 17.55\% with a shorter recorded test procedure. Naive has the shortest recorded duration.
 
 Each timing covers all four categories for the indicated setting. Validation includes candidate selection: SARIMAX compares eight orders, XGBoost evaluates 100 configurations, and Timestral compares three history lengths without retraining the pretrained model. Naive has no parameters to select and its validation reference covers only weeks 105--130. Test timing includes final fitting where applicable and forecasting; data loading and Timestral model loading are excluded. Timestral used CUDA and the other methods used CPU. In the Timestral timing run, history length was selected separately for A and B; the saved forecasts used a shared selection. The recorded times reflect these different procedures and devices.
 
@@ -296,9 +295,9 @@ Each timing covers all four categories for the indicated setting. Validation inc
 
 We compared one-week-ahead forecasts for four product categories across the same 7,861 evaluable category-store-weeks. The results answer the research question in two parts: forecast accuracy depends on the category, and adding price and promotion information often improves accuracy when those inputs are assumed to be known in advance.
 
-\paragraph{Overall accuracy.} Timestral B achieved the lowest pooled MAE, at 33.21 units, compared with 40.93 units for Naive: a relative reduction of 18.9\%. It also had the lowest mean category WAPE, at 17.19\%. This result describes the saved exploratory forecasts rather than a verified independent estimate of future performance.
+\paragraph{Overall accuracy.} Timestral B achieved the lowest pooled MAE, at 33.21 units, compared with 40.93 units for Naive: a relative reduction of 18.9\%. It also had the lowest pooled WAPE, at 17.02\%. This result describes the saved exploratory forecasts rather than a verified independent estimate of future performance.
 
-\paragraph{Accuracy and execution time.} XGBoost B achieved a mean category WAPE of 17.49\%, compared with 17.19\% for Timestral B. Its recorded test procedure took 3.84 seconds, compared with 161.53 seconds for Timestral B, suggesting a useful accuracy--time trade-off.
+\paragraph{Accuracy and execution time.} XGBoost B achieved a pooled WAPE of 17.55\%, compared with 17.02\% for Timestral B. Its recorded test procedure took 3.84 seconds, compared with 161.53 seconds for Timestral B, suggesting a useful accuracy--time trade-off.
 
 \paragraph{The best method varies by category.} Three methods achieved the lowest MAE across the four categories: XGBoost B led for Bag Snacks and Oral Hygiene Products, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza. The overall winner therefore need not be the best choice for every category.
 

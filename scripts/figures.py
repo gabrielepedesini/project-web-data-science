@@ -247,7 +247,7 @@ def generate_commercial_matrix():
 
 
 def generate_accuracy_runtime():
-    """Plot mean category WAPE against recorded test procedure duration."""
+    """Plot pooled WAPE against recorded test procedure duration."""
     import json
     from matplotlib.ticker import FuncFormatter
     categories = [('BAG SNACKS', 'bag_snacks'), ('COLD CEREAL', 'cold_cereal'),
@@ -255,13 +255,14 @@ def generate_accuracy_runtime():
     chosen = [('Naive', 'sales_only')] + [(method, setting)
               for method in ('SARIMAX', 'XGBoost', 'Timestral')
               for setting in ('setting_a', 'setting_b')]
-    values = {variant: [] for variant in chosen}
+    values = {variant: 0.0 for variant in chosen}
+    total_actual = 0.0
     for category, slug in categories:
         frame, variants = common_category_forecasts(category, slug)
-        denominator = frame.actual_0.sum()
+        total_actual += frame.actual_0.sum()
         for variant in chosen:
             prediction = frame[f'prediction_{variants.index(variant)}']
-            values[variant].append(100 * (prediction - frame.actual_0).abs().sum() / denominator)
+            values[variant] += (prediction - frame.actual_0).abs().sum()
     colors = {'Naive': '#8793a1', 'SARIMAX': '#c87539', 'XGBoost': '#197d75', 'Timestral': '#1f5a91'}
     offsets = {('Naive', 'sales_only'): (10, 8), ('SARIMAX', 'setting_a'): (-12, 7),
                ('SARIMAX', 'setting_b'): (-12, -14), ('XGBoost', 'setting_a'): (-12, 7),
@@ -299,20 +300,20 @@ def generate_accuracy_runtime():
         with (ROOT / 'colab' / 'results' / f'{method.lower()}_timing.json').open() as source:
             timing = json.load(source)
         duration = timing['test']['elapsed_seconds'] if method == 'Naive' else timing['test'][setting[-1].upper()]['elapsed_seconds']
-        wape = np.mean(values[method, setting])
+        wape = 100 * values[method, setting] / total_actual
         label = method if method == 'Naive' else method + (' A' if setting == 'setting_a' else ' B')
         device = timing['device'].upper()
         ax.scatter(duration, wape, s=90, marker='o' if setting != 'setting_a' else 'D', color=colors[method], zorder=3)
         dx, dy = offsets[method, setting]
         ax.annotate(label, (duration, wape), xytext=(dx, dy), textcoords='offset points',
                     ha='left' if dx > 0 else 'right', fontsize=10, color=colors[method], fontweight='bold')
-        print(f'{label}: {duration:.2f} s, mean category WAPE {wape:.2f}% ({device})')
+        print(f'{label}: {duration:.2f} s, pooled WAPE {wape:.2f}% ({device})')
     ax.set_xscale('log')
     ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g}'))
     ax.set_xlim(0.15, 1100)
     ax.set_ylim(15.5, 25)
     ax.set_xlabel('Time (s)')
-    ax.set_ylabel('Mean category WAPE (%)')
+    ax.set_ylabel('Pooled WAPE (%)')
     ax.set_title('Test accuracy and time', fontweight='bold', color='#172033', pad=16)
     ax.grid(which='major', color='#e2e8f0')
     ax.spines[['top', 'right']].set_visible(False)

@@ -18,32 +18,32 @@ const horizontal=(i:number,name:string,value:number):Data=>({
   hovertemplate:'<b>'+name+'</b> · %{x:+,.2f} units<extra></extra>'
 })
 function Accuracy({data}:{data:Summary}){
-  const {categories,pooled,variants,equal}=data
+  const {categories,pooled,variants}=data
   const [scope,setScope]=useState(0)
   const [metric,sort]=useState(0)
   const [asc,direction]=useState(true)
   const group=categories[scope-1]?.scores??pooled
-  const value=(i:number)=>metric===4?equal[i]:group.values[i][metric]??Infinity
+  const value=(i:number)=>group.values[i][metric]??Infinity
   const order=[...indices].sort((a,b)=>(value(a)-value(b))*(asc?1:-1))
   const bestMae=Math.min(...group.values.map(row=>row[0]))
   const maeOrder=[...indices].sort((a,b)=>group.values[a][0]-group.values[b][0])
   return <article>
     <h3>Overall forecast accuracy</h3>
     <div className="chart-filters"><Select label="Aggregation" items={['Pooled observations',...categories.map(c=>c.name)]} index={scope}
-        set={n=>{setScope(n);if(metric===4){sort(0);direction(true)}}}/></div>
+        set={n=>{setScope(n);sort(0);direction(true)}}/></div>
     <p className="accuracy-intro">MAE is the primary measure: lower values indicate more accurate forecasts. Select a column heading to sort.</p>
     <div className="scroll accuracy-table"><table>
       <caption>{group.n.toLocaleString('en-US')} common store-weeks · WAPE in %, other errors in units</caption>
-      <colgroup><col className="accuracy-variant-column"/><col/><col/><col/><col/><col className="accuracy-mean-column"/></colgroup>
-      <thead><tr><th>Variant</th>{[...metrics,'Mean category WAPE'].map((m,i)=>
-        <th key={m} aria-sort={metric===i?(asc?'ascending':'descending'):'none'}><button disabled={scope>0&&i===4} onClick={()=>{direction(metric===i?!asc:true);sort(i)}}>{m}{scope>0&&i===4?'':metric===i?asc?' ↑':' ↓':' ↕'}</button></th>)}</tr></thead>
+      <colgroup><col className="accuracy-variant-column"/><col/><col/><col/><col/></colgroup>
+      <thead><tr><th>Variant</th>{metrics.map((m,i)=>
+        <th key={m} aria-sort={metric===i?(asc?'ascending':'descending'):'none'}><button onClick={()=>{direction(metric===i?!asc:true);sort(i)}}>{m}{metric===i?asc?' ↑':' ↓':' ↕'}</button></th>)}</tr></thead>
       <tbody>{order.map(i=><tr key={i} className={group.values[i][0]===bestMae?'best-mae':undefined}><td><i style={{background:colors[i]}}/>{variants[i]} {group.values[i][0]===bestMae&&<span className="best-mae-label">Lowest MAE</span>}</td>
-        {group.values[i].map((v,j)=><td key={j}>{format(v,j)}</td>)}<td>{scope?'—':format(equal[i],1)}</td></tr>)}</tbody>
+        {group.values[i].map((v,j)=><td key={j}>{format(v,j)}</td>)}</tr>)}</tbody>
     </table></div>
     <div className="information-block accuracy-measures"><h4>How to read this table</h4>
       <p>Each row represents a forecasting method and information setting. Setting A uses sales history and calendar information; setting B also assumes that prices and promotions are known in advance. Naive uses the most recent sales and has no setting B.</p>
       <p>The table initially ranks variants by MAE, our primary measure. {scope ? 'For this category, the highlighted row has the lowest MAE across its common evaluable store-weeks.' : `Across the common evaluable observations, ${variants[maeOrder[0]]} has the lowest MAE (${format(group.values[maeOrder[0]][0])} units), followed by ${variants[maeOrder[1]]} (${format(group.values[maeOrder[1]][0])} units).`} The aggregation selector lets you inspect individual categories, and column headings change the sort order.</p>
-      {!scope&&<p>Pooled WAPE combines errors and sales across all observations. Mean category WAPE averages the four category WAPEs, giving each category equal weight; the two columns can therefore produce different rankings. Bias shows the direction of average errors, but positive and negative errors can cancel out.</p>}
+      {!scope&&<p>Pooled WAPE divides total absolute error by total actual sales across all observations, so higher-sales categories contribute more. Bias shows the direction of average errors, but positive and negative errors can cancel out.</p>}
       <p>These are exploratory results from the saved forecasts. Setting B depends on the assumption that commercial inputs are available at the forecast origin.</p>
     </div>
   </article>
@@ -191,7 +191,7 @@ function Bias({data}:Props){
 }
 
 function Timing({data}:Props){
-  const {times,variants,equal}=data
+  const {times,variants,pooled}=data
   const methodColors=[slate,'#C87539','#197D75','#1F5A91']
   const log={...axis('Time (s)'),type:'log' as const,dtick:1,exponentformat:'none' as const}
   return <article>
@@ -207,23 +207,23 @@ function Timing({data}:Props){
           })} layout={{barmode:'overlay',yaxis,xaxis:{...log,range:[-1,4.301]},margin:{l:78,r:45,t:12,b:50}}}/>
       </div>
       <div><h4>Test accuracy and time</h4>
-        <Chart label="Mean category WAPE · ◆ Setting A / ● Setting B and Naive" height={350}
+        <Chart label="Pooled WAPE · ◆ Setting A / ● Setting B and Naive" height={350}
           traces={times.map((t,i)=>({
             name:variants[i],type:'scatter',mode:'text+markers',text:[variants[i]],
             textposition:i===0?'top right':i%2?'top center':'bottom center',
             marker:{size:10,color:methodColors[model(i)],symbol:i%2?'diamond':'circle'},
-            x:[t.test.elapsed_seconds],y:[equal[i]],hovertemplate:'<b>'+variants[i]+'</b><br>Test time · %{x:.2f} s<br>Mean category WAPE · %{y:.2f}%<extra></extra>'
-          }))} layout={{xaxis:{...log,range:[Math.log10(.15),Math.log10(1100)]},yaxis:{range:[15.5,25],title:{text:'Mean category WAPE (%)'}}}}/>
+            x:[t.test.elapsed_seconds],y:[pooled.values[i][1]],hovertemplate:'<b>'+variants[i]+'</b><br>Test time · %{x:.2f} s<br>Pooled WAPE · %{y:.2f}%<extra></extra>'
+          }))} layout={{xaxis:{...log,range:[Math.log10(.15),Math.log10(1100)]},yaxis:{range:[15.5,25],title:{text:'Pooled WAPE (%)'}}}}/>
       </div>
     </div>
     <p>Training and validation time is shown on the left. The right panel shows test accuracy versus test time. Points closer to the lower-left corner have lower WAPE and shorter times.</p>
     <div className="information-block"><h4>Recorded times and devices</h4><div className="scroll"><table>
-      <thead><tr><th>Variant</th><th>Device</th><th>Validation (s)</th><th>Test (s)</th><th>Mean category WAPE</th></tr></thead>
+      <thead><tr><th>Variant</th><th>Device</th><th>Validation (s)</th><th>Test (s)</th><th>Pooled WAPE</th></tr></thead>
       <tbody>{times.map((t,i)=><tr key={i}><td>{variants[i]}</td><td>{t.device.toUpperCase()}</td>
         <td title={t.validation.recorded_utc}>{t.validation.elapsed_seconds.toFixed(3)}</td>
-        <td title={t.test.recorded_utc}>{t.test.elapsed_seconds.toFixed(3)}</td><td>{format(equal[i],1)}</td></tr>)}</tbody>
+        <td title={t.test.recorded_utc}>{t.test.elapsed_seconds.toFixed(3)}</td><td>{format(pooled.values[i][1],1)}</td></tr>)}</tbody>
     </table></div></div>
-    <p>Accuracy is the mean of the four category WAPEs, giving each category equal weight.</p>
+    <p>Accuracy is pooled WAPE: total absolute error divided by total actual sales across all four categories.</p>
     <p>Each timing covers all four categories for the indicated setting. SARIMAX compares eight orders, XGBoost evaluates 100 configurations, and Timestral compares three history lengths without retraining the pretrained model. Naive has no parameters to select and its validation reference covers only weeks 105–130.</p>
     <p>Test timing includes final fitting where applicable and forecasting. Data loading and Timestral model loading are excluded. Timestral used CUDA and the other methods used CPU. In the Timestral timing run, history length was selected separately for A and B. The saved forecasts used a shared selection. The recorded times reflect these different procedures and devices.</p>
   </article>
@@ -234,8 +234,8 @@ function Conclusions(){
     <h3>Conclusions</h3>
     <p>We compared one-week-ahead forecasts for four product categories across the same 7,861 evaluable category-store-weeks. Forecast accuracy depends on the category, and adding price and promotion information often improves accuracy when those inputs are assumed to be known in advance.</p>
     <div className="conclusion-grid">
-      <div><h4>Overall accuracy</h4><p>Timestral B had the lowest pooled MAE: 33.21 units, 18.9% below Naive. Its mean category WAPE was 17.19%.</p></div>
-      <div><h4>Accuracy and execution time</h4><p>XGBoost B achieved 17.49% mean category WAPE versus 17.19% for Timestral B, with shorter recorded test time (3.84 vs 161.53 seconds). Procedures and devices differed.</p></div>
+      <div><h4>Overall accuracy</h4><p>Timestral B had the lowest pooled MAE: 33.21 units, 18.9% below Naive. Its pooled WAPE was 17.02%.</p></div>
+      <div><h4>Accuracy and execution time</h4><p>XGBoost B achieved 17.55% pooled WAPE versus 17.02% for Timestral B, with shorter recorded test time (3.84 vs 161.53 seconds). Procedures and devices differed.</p></div>
       <div><h4>The best method varies by category</h4><p>Lowest MAE: XGBoost B for Bag Snacks and Oral Hygiene, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza.</p></div>
       <div><h4>Value of commercial information</h4><p>Prices and promotions reduced MAE in 9 of 12 comparisons, including all three methods for Frozen Pizza. The comparison assumes these inputs are known in advance and does not establish a causal effect.</p></div>
     </div>
