@@ -72,7 +72,7 @@ An interactive companion with additional charts is available at \url{https://wds
 
 \subsection{2. Data and preparation}
 
-We use dunnhumby's \emph{Breakfast at the Frat} dataset (\url{https://www.dunnhumby.com/source-files/}), a dataset inspired by real-world retail data containing weekly sales, prices and promotional information for products across multiple stores and four product categories: BAG SNACKS, COLD CEREAL, FROZEN PIZZA and ORAL HYGIENE PRODUCTS. The data cover 156 consecutive weeks, from 14 January 2009 to 4 January 2012.
+We use dunnhumby's \emph{Breakfast at the Frat} dataset (\url{https://www.dunnhumby.com/source-files/}), a representation of weekly sales, prices and promotional information for products across multiple stores and four product categories: BAG SNACKS, COLD CEREAL, FROZEN PIZZA and ORAL HYGIENE PRODUCTS. The data cover 156 consecutive weeks, from 14 January 2009 to 4 January 2012.
 
 The original observations refer to individual products, stores and weeks. To match the research question, we sum recorded product sales within each category and store to obtain a separate weekly sales series for each category-store pair.
 
@@ -307,7 +307,7 @@ We compared one-week-ahead forecasts for four product categories across the same
 
 The following limitations should be considered when interpreting these results:
 \begin{itemize}
-\item \textbf{Limited data.} The dataset covers only 156 weeks, about three years, leaving few annual cycles for model selection and evaluation. The data are inspired by real-world retail, and demand, promotions and product availability may change over time. Such changes can make forecasts less reliable; stationarity has not been established.
+\item \textbf{Limited data.} The dataset covers only 156 weeks, about three years, leaving few annual cycles for model selection and evaluation. Demand, promotions and product availability may change over time. Such changes can make forecasts less reliable; stationarity has not been established.
 \item \textbf{Future information.} Setting B assumes that prices and promotions for the forecast week are known in advance.
 \item \textbf{Model limitations.} Naive cannot anticipate changes or use commercial inputs. SARIMAX fits each store separately and its linear structure may miss complex retail patterns. XGBoost depends on the selected features and historical patterns.
 \item \textbf{Timestral pretraining.} Timestral is pretrained, and we cannot establish whether it saw this dataset or related data during training. Prior exposure could affect its results, but this remains unconfirmed.

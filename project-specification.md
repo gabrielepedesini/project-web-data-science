@@ -91,6 +91,7 @@ These are single measurements with different workloads and devices, not evidence
 - `scripts/` contains shared data setup, metrics and figure code. The figure script can regenerate the report's WAPE comparison, commercial-input matrix and accuracy-runtime plot, as well as accessibility previews.
 - `colab/` contains timing notebooks, inputs and recorded measurements.
 - `latex/` contains the report and AI-use document sources. The report is a snapshot of notebook 10 and is not automatically synchronized with it.
+- The report source describes the dataset as a representation of sales and promotions. The report PDFs were updated directly to match the two revised passages because a LaTeX compiler was unavailable; rebuild them from the source when a compiler is available.
 - `presentation/` contains the HTML presentation, PDF export and speaking notes.
 - `deliverables/` contains the team 18 report, AI-use and error-analysis document, and presentation PDFs. Their presence does not establish submission or final readiness.
 - `website/` contains the [interactive companion](https://wds-project.pages.dev/), deployed to Cloudflare Pages on 15 December 2026. Its static build uses a pre-generated data snapshot and links to the deliverable PDFs on GitHub. All-category totals give more weight to higher-volume categories, and forecast errors can cancel.

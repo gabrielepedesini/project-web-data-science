@@ -13,7 +13,7 @@ const ids = ['overview','data-explorer','experimental-design','forecast-explorer
 const pages = [1,2,3,4]
 const navigation = ['','Data','Study design','Forecasts','Results','Resources']
 const repo = 'https://github.com/gabrielepedesini/project-web-data-science'
-const deliverables = repo + '/blob/main/Deliverables/'
+const deliverables = repo + '/blob/main/deliverables/'
 const links = [
   ['Technical report',deliverables+'18_technical_report.pdf'],
   ['Presentation',deliverables+'18_presentation_slides.pdf'],

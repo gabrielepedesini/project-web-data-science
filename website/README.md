@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The site uses the pre-generated data in `deploy-assets/`. Document links point to `Deliverables/` on GitHub and require internet access. No Python environment or model run is needed to open it.
+Open the local address printed by Vite. The site uses the pre-generated data in `deploy-assets/`. Document links point to `deliverables/` on GitHub and require internet access. No Python environment or model run is needed to open it.
 
 To regenerate the data after changing the saved research inputs or forecasts, run `scripts/export.py` with the repository's Python environment, then `npm run snapshot` from `website/`.
 
@@ -39,7 +39,7 @@ npm run build
 npm run preview
 ```
 
-The output is `dist/`. It can be copied to any static HTTP host and works without the repository, Python, the original data or a server-side application. Use HTTP rather than opening `index.html` directly, so the browser can load the JSON files. The three document links open `Deliverables/` on the repository main branch and work once the named PDFs are published there. The snapshot does not update automatically when the notebooks, source files or PDFs change.
+The output is `dist/`. It can be copied to any static HTTP host and works without the repository, Python, the original data or a server-side application. Use HTTP rather than opening `index.html` directly, so the browser can load the JSON files. The three document links open `deliverables/` on the repository main branch and work once the named PDFs are published there. The snapshot does not update automatically when the notebooks, source files or PDFs change.
 
 To refresh the snapshot, run the local export if the research data or forecasts changed, then `npm run snapshot`. Review and include those changes in the deployment source. Running a build alone never regenerates the data.
 
