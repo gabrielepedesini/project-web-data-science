@@ -263,13 +263,13 @@ def generate_accuracy_runtime():
         for variant in chosen:
             prediction = frame[f'prediction_{variants.index(variant)}']
             values[variant] += (prediction - frame.actual_0).abs().sum()
-    colors = {'Naive': '#8793a1', 'SARIMAX': '#c87539', 'XGBoost': '#197d75', 'Timestral': '#1f5a91'}
+    colors = {'Naive': '#8793a1', 'SARIMAX': '#C65D26', 'XGBoost': '#197d75', 'Timestral': '#205C91'}
     offsets = {('Naive', 'sales_only'): (10, 8), ('SARIMAX', 'setting_a'): (-12, 7),
                ('SARIMAX', 'setting_b'): (-12, -14), ('XGBoost', 'setting_a'): (-12, 7),
                ('XGBoost', 'setting_b'): (-12, -14), ('Timestral', 'setting_a'): (10, 7),
                ('Timestral', 'setting_b'): (10, -14)}
     fig, (validation_ax, ax) = plt.subplots(1, 2, figsize=(15, 5.5), gridspec_kw={'width_ratios': [1, 1.65]})
-    setting_colors = {'A': '#397aa0', 'B': '#c87539'}
+    setting_colors = {'A': '#205C91', 'B': '#C65D26'}
     methods = ('Naive', 'SARIMAX', 'XGBoost', 'Timestral')
     for i, method in enumerate(methods):
         with (ROOT / 'colab' / 'results' / f'{method.lower()}_timing.json').open() as source:

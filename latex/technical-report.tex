@@ -278,7 +278,7 @@ SARIMAX overpredicts on average in both settings, while XGBoost underpredicts. A
 
 \subsubsection{5.5 Forecast accuracy and execution time}
 
-Figure 5 shows training and validation time by method and setting on the left. The right panel shows the trade-off between test accuracy and execution time: points closer to the lower-left corner have lower WAPE and shorter times. Accuracy is pooled WAPE: total absolute error divided by total actual sales across all four categories. Naive has no setting B.
+Training and validation times vary by method and setting (Figure 5). For the trade-off between test accuracy and execution time, points closer to the lower-left corner have lower WAPE and shorter times. Accuracy is pooled WAPE: total absolute error divided by total actual sales across all four categories.
 
 \begin{figure}[H]
 \centering
@@ -288,7 +288,9 @@ Figure 5 shows training and validation time by method and setting on the left. T
 
 Timestral B has the lowest pooled WAPE (17.02\%), while XGBoost B achieves 17.55\% with a shorter recorded test procedure. Naive has the shortest recorded duration.
 
-Each timing covers all four categories for the indicated setting. Validation includes candidate selection: SARIMAX compares eight orders, XGBoost evaluates 100 configurations, and Timestral compares three history lengths without retraining the pretrained model. Naive has no parameters to select and its validation reference covers only weeks 105--130. Test timing includes final fitting where applicable and forecasting; data loading and Timestral model loading are excluded. Timestral used CUDA and the other methods used CPU. In the Timestral timing run, history length was selected separately for A and B; the saved forecasts used a shared selection. The recorded times reflect these different procedures and devices.
+Timings cover all four categories. Validation selects among eight SARIMAX orders, 100 XGBoost configurations and three Timestral history lengths; Timestral is not retrained. Naive requires no selection and uses weeks 105 to 130 as its validation reference.
+
+Test timing includes fitting where applicable and forecasting, but excludes data and Timestral model loading. Timestral used CUDA; the other methods used CPU. Its timing run selected history separately for settings A and B, whereas the saved forecasts used a shared selection. Times reflect these different procedures and devices.
 
 \clearpage
 \subsection{6. Conclusions}

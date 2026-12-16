@@ -50,11 +50,11 @@ Now that we have introduced the data, methods and evaluation, my colleague will 
 
 ### Slide 6
 
-Timestral B has the lowest pooled MAE, at 33.21 units, compared with 40.93 for Naive. It also has the lowest pooled WAPE, at 17.02 percent. This combines absolute errors and sales across all categories.
+Timestral (B) has the lowest pooled MAE, at 33.21 units, compared with 40.93 for Naive. It also has the lowest pooled WAPE, at 17.02 percent. This combines absolute errors and sales across all categories.
 
 ### Slide 7
 
-The best method depends on the category. XGBoost B has the lowest WAPE for Bag Snacks and Oral Hygiene, Timestral B for Cold Cereal, and SARIMAX B for Frozen Pizza. WAPE expresses total absolute error as a percentage of total actual sales.
+The best method depends on the category. XGBoost (B) has the lowest WAPE for Bag Snacks and Oral Hygiene, Timestral (B) for Cold Cereal, and SARIMAX (B) for Frozen Pizza. WAPE expresses total absolute error as a percentage of total actual sales.
 
 ### Slide 8
 
@@ -66,7 +66,7 @@ The left panel shows training and validation time for each method and setting. T
 
 ### Slide 10
 
-Timestral B reduces pooled MAE by 18.9 percent compared with Naive. XGBoost B offers an accuracy and time trade-off: its pooled WAPE is 17.55 percent versus 17.02 percent for Timestral B, with recorded test times of 3.84 and 161.53 seconds respectively. The best method varies by category. Forecast-week prices and promotions reduce MAE in nine of twelve comparisons; for Frozen Pizza, all three methods improve by 24 to 29.7 percent. These results assume commercial information is known in advance.
+Timestral (B) reduces pooled MAE by 18.9 percent compared with Naive. XGBoost (B) offers an accuracy and time trade-off: its pooled WAPE is 17.55 percent versus 17.02 percent for Timestral (B), with recorded test times of 3.84 and 161.53 seconds respectively. The best method varies by category. Forecast-week prices and promotions reduce MAE in nine of twelve comparisons; for Frozen Pizza, all three methods improve by 24 to 29.7 percent. These results assume commercial information is known in advance.
 
 ### Slide 11
 
