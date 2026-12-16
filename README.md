@@ -54,8 +54,6 @@ Run the numbered notebooks in `notebooks/` in order.
 - `data/` contains input, processed and forecast files
 - `latex/` contains the report and AI-use document sources
 - `presentation/` contains the slides and speaking notes
-
-To regenerate the presentation's backup bias and store-level MAE charts from the saved forecasts, run `python presentation/generate_backup_figures.py`. The script updates the vector charts in the HTML presentation; export it to PDF after changing the slides.
 - `website/` contains the interactive site
 - `colab/` contains timing notebooks and recorded measurements
 
